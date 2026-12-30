@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PicCraft Rewards - 18+ Puzzle Game</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #22c55e;
+      --accent2: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .app { max-width: 520px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat { flex: 1 1 30%; background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; }
+    .stat b { display: block; font-size: 18px; color: var(--accent2); }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; color: #cbd5e1; }
+    input, select, button {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 14px;
+    }
+    button { background: var(--accent); color: #052e16; font-weight: 700; border: none; cursor: pointer; margin-top: 12px; }
+    button.secondary { background: #334155; color: var(--text); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    canvas { width: 100%; height: 260px; background: #020617; border-radius: 12px; border: 1px solid #334155; touch-action: none; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 10px; font-size: 13px; display: none; }
+    .msg.ok { display: block; background: rgba(34,197,94,.15); border: 1px solid var(--accent); }
+    .msg.err { display: block; background: rgba(239,68,68,.15); border: 1px solid var(--danger); }
+    .hidden { display: none; }
+    .req-item { background: #0f172a; padding: 10px; border-radius: 10px; margin-top: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- 18+ Account & Profile Gate -->
+  <div id="authCard" class="card">
+    <h1>PicCraft Rewards</h1>
+    <p class="muted">18+ skill-based picture puzzle game. No entry fee or gambling. Withdrawals start at 100 PKR.</p>
+
+    <label>Full Name</label>
+    <input id="nameInput" type="text" placeholder="e.g. Ali Khan" />
+
+    <label>Email Address</label>
+    <input id="emailInput" type="email" placeholder="name@example.com" />
+
+    <label>Phone Number</label>
+    <input id="phoneInput" type="tel" placeholder="03001234567" />
+
+    <label>Age (18+ Required)</label>
+    <input id="ageInput" type="number" min="1" max="120" placeholder="18" />
+
+    <label>Payout Wallet Method</label>
+    <select id="walletMethod">
+      <option value="Easypaisa">Easypaisa</option>
+      <option value="JazzCash">JazzCash</option>
+    </select>
+
+    <label>Easypaisa / JazzCash Account Number</label>
+    <input id="walletNumber" type="tel" placeholder="03XXXXXXXXX" />
+
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;">
+      <input id="ageConfirm" type="checkbox" style="width:auto;" />
+      <span class="muted">I confirm I am 18 or older and agree to fair-play terms.</span>
+    </label>
+
+    <button id="saveAccountBtn">Create Account & Enter Game</button>
+    <div id="authMsg" class="msg"></div>
+  </div>
+
+  <!-- Main Game View -->
+  <div id="gameView" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <div>
+          <h2 id="playerTitle">Player</h2>
+          <div id="playerMeta" class="muted"></div>
+        </div>
+        <button id="logoutBtn" class="secondary" style="width:auto;margin:0;padding:8px 12px;">Reset</button>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <div class="stat"><span class="muted">Stage</span><b id="stageStat">1</b></div>
+        <div class="stat"><span class="muted">Coins</span><b id="coinsStat">0</b></div>
+        <div class="stat"><span class="muted">Est. Value</span><b id="pkrStat">0 PKR</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Stage Map: Complete the Picture</h3>
+      <p class="muted" id="stageHint">Connect all 4 checkpoints in order to finish the drawing.</p>
+      <canvas id="puzzleCanvas" width="480" height="260"></canvas>
+      <div class="row">
+        <button id="clearBtn" class="secondary" style="flex:1;">Clear</button>
+        <button id="nextStageBtn" style="flex:2;" disabled>Next Stage (Ad + Coins)</button>
+      </div>
+      <div id="gameMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h3>Withdraw (Min 100 PKR)</h3>
+      <p class="muted">Rate: 100 Coins = 1 PKR (configurable on your backend). Minimum payout: 100 PKR (10,000 Coins).</p>
+      <label>Amount in PKR (min 100)</label>
+      <input id="withdrawPkr" type="number" min="100" step="10" placeholder="100" />
+      <button id="withdrawBtn">Request Withdrawal</button>
+      <div id="withdrawMsg" class="msg"></div>
+      <div id="requestsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Simulated Interstitial Ad Modal -->
+<div id="adModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;">
+  <div class="card" style="max-width:380px;width:100%;text-align:center;">
+    <h3>Sponsored Ad</h3>
+    <p class="muted">Replace this modal with AdMob / Unity Interstitial SDK in your APK wrapper.</p>
+    <p style="font-size:28px;margin:16px 0;" id="adTimer">5s</p>
+    <button id="claimAdBtn" disabled>Claim Stage Coins & Unlock Next Map</button>
+  </div>
+</div>
+
+<script>
+  const COINS_PER_PKR = 100; // Example rate: 100 coins = 1 PKR
+  const MIN_WITHDRAW_PKR = 100;
+  const STAGE_REWARD_COINS = 250;
+
+  const STORAGE_KEY = "piccraft_state_v1";
+  const defaultState = {
+    account: null,
+    stage: 1,
+    coins: 0,
+    withdrawals: []
+  };
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(defaultState);
+
+  const $ = (id) => document.getElementById(id);
+  const showMsg = (el, text, ok = true) => {
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+  };
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderStats();
+  }
+
+  function renderStats() {
+    if (!state.account) return;
+    $("playerTitle").textContent = state.account.name;
+    $("playerMeta").textContent = `${state.account.email} • ${state.account.phone} • ${state.account.walletMethod}: ${state.account.walletNumber}`;
+    $("stageStat").textContent = state.stage;
+    $("coinsStat").textContent = state.coins;
+    const pkr = (state.coins / COINS_PER_PKR).toFixed(2);
+    $("pkrStat").textContent = `${pkr} PKR`;
+
+    const list = $("requestsList");
+    list.innerHTML = state.withdrawals.map(w =>
+      `<div class="req-item"><b>${w.amountPkr} PKR</b> (${w.coinsUsed} coins) → ${w.method} ${w.number} • <i>${w.status}</i></div>`
+    ).join("");
+  }
+
+  $("saveAccountBtn").addEventListener("click", () => {
+    const name = $("nameInput").value.trim();
+    const email = $("emailInput").value.trim();
+    const phone = $("phoneInput").value.trim();
+    const age = Number($("ageInput").value);
+    const walletMethod = $("walletMethod").value;
+    const walletNumber = $("walletNumber").value.trim();
+    const confirmed = $("ageConfirm").checked;
+
+    if (!name || !email.includes("@") || phone.length < 7 || walletNumber.length < 7) {
+      return showMsg($("authMsg"), "Please complete all account, contact, and wallet fields.", false);
+    }
+    if (!Number.isFinite(age) || age < 18 || !confirmed) {
+      return showMsg($("authMsg"), "Access denied: Players must be 18 years or older.", false);
+    }
+
+    state.account = { name, email, phone, age, walletMethod, walletNumber };
+    saveState();
+    enterGame();
+  });
+
+  function enterGame() {
+    $("authCard").classList.add("hidden");
+    $("gameView").classList.remove("hidden");
+    renderStats();
+    initStage();
+  }
+
+  $("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = structuredClone(defaultState);
+    location.reload();
+  });
+
+  // Canvas picture-completion puzzle
+  const canvas = $("puzzleCanvas");
+  const ctx = canvas.getContext("2d");
+  let points = [];
+  let nextIdx = 0;
+  let drawing = false;
+  let completed = false;
+
+  function initStage() {
+    completed = false;
+    nextIdx = 0;
+    $("nextStageBtn").disabled = true;
+    const s = state.stage;
+    points = [
+      { x: 90, y: 190 },
+      { x: 180, y: 70 + (s % 3) * 20 },
+      { x: 300, y: 70 + ((s + 1) % 3) * 20 },
+      { x: 390, y: 190 }
+    ];
+    drawStage();
+  }
+
+  function drawStage() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Guide lines
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Completed segments
+    if (nextIdx > 0) {
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let i = 0; i < nextIdx; i++) {
+        const p = points[i];
+        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    // Checkpoints
+    points.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = i < nextIdx ? "#22c55e" : (i === nextIdx ? "#38bdf8" : "#334155");
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), p.x, p.y);
+    });
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return {
+      x: (t.clientX - rect.left) * (canvas.width / rect.width),
+      y: (t.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function checkHit(pos) {
+    const target = points[nextIdx];
+    if (!target) return;
+    if (Math.hypot(pos.x - target.x, pos.y - target.y) <= 28) {
+      nextIdx++;
+      drawStage();
+      if (nextIdx === points.length) {
+        completed = true;
+        $("nextStageBtn").disabled = false;
+        showMsg($("gameMsg"), `Stage ${state.stage} picture complete! Tap Next Stage to watch ad & earn ${STAGE_REWARD_COINS} coins.`);
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => { drawing = true; checkHit(getPos(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (drawing) checkHit(getPos(e)); });
+  window.addEventListener("pointerup", () => { drawing = false; });
+  $("clearBtn").addEventListener("click", initStage);
+
+  // Ad gate on Next Stage
+  $("nextStageBtn").addEventListener("click", () => {
+    if (!completed) return;
+    let sec = 5;
+    $("adTimer").textContent = sec + "s";
+    $("claimAdBtn").disabled = true;
+    $("adModal").style.display = "flex";
+
+    const timer = setInterval(() => {
+      sec--;
+      $("adTimer").textContent = sec + "s";
+      if (sec <= 0) {
+        clearInterval(timer);
+        $("claimAdBtn").disabled = false;
+      }
+    }, 1000);
+  });
+
+  $("claimAdBtn").addEventListener("click", () => {
+    $("adModal").style.display = "none";
+    state.coins += STAGE_REWARD_COINS;
+    state.stage += 1;
+    saveState();
+    showMsg($("gameMsg"), `Ad verified! +${STAGE_REWARD_COINS} coins added. Welcome to Stage ${state.stage}.`);
+    initStage();
+  });
+
+  // Withdrawal request (minimum 100 PKR)
+  $("withdrawBtn").addEventListener("click", () => {
+    const pkr = Number($("withdrawPkr").value);
+    if (!Number.isFinite(pkr) || pkr < MIN_WITHDRAW_PKR) {
+      return showMsg($("withdrawMsg"), `Minimum withdrawal is ${MIN_WITHDRAW_PKR} PKR.`, false);
+    }
+    const coinsNeeded = pkr * COINS_PER_PKR;
+    if (state.coins < coinsNeeded) {
+      return showMsg($("withdrawMsg"), `Insufficient coins. You need ${coinsNeeded} coins for ${pkr} PKR.`, false);
+    }
+
+    state.coins -= coinsNeeded;
+    state.withdrawals.unshift({
+      amountPkr: pkr,
+      coinsUsed: coinsNeeded,
+      method: state.account.walletMethod,
+      number: state.account.walletNumber,
+      status: "Pending Review"
+    });
+    saveState();
+    showMsg($("withdrawMsg"), `Withdrawal request of ${pkr} PKR submitted for review.`);
+  });
+
+  if (state.account) enterGame();
+</script>
+</body>
+</html>
