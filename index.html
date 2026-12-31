@@ -21,8 +21,8 @@
     .dot.active { background:var(--accent); width:24px; }
     .badges-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:10px; }
     .badge-box { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:13px; font-weight:700; }
-    .games-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin-top:8px; }
-    .game-card { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .games-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px; margin-top:8px; }
+    .game-card { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:7px; }
     .game-card.active { border-color:var(--accent); }
     .alert-box { border:1px solid var(--bad); background:#3b0d12; color:#fecaca; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13px; }
     h1,h2,h3 { margin:0 0 8px; }
@@ -122,7 +122,7 @@
     </div>
     <div class="lang-block" id="wizEn"></div>
     <div class="lang-block rtl" id="wizUr"></div>
-    <label class="chk hidden" id="wizAckWrap"><input id="wizAckChk" type="checkbox" /><span>I agree / میں تسلیم کرتا ہوں (18+, zero deposit, no stage skip).</span></label>
+    <label class="chk hidden" id="wizAckWrap"><input id="wizAckChk" type="checkbox" /><span>I agree / میں تسلیم کرتا ہوں (18+, zero deposit, sequential stage confirmation).</span></label>
     <div class="row" style="margin-top:12px;justify-content:space-between;">
       <button class="sec" id="wizPrevBtn" type="button">Back</button>
       <button id="wizNextBtn" type="button">Next</button>
@@ -213,6 +213,7 @@
           <h2 style="margin:0;">All 20 Games / تمام 20 گیمز</h2>
           <span class="pill" id="playPointsView">0 pts</span>
         </div>
+        <div class="msg" id="catalogNotice">اسٹیج 1 پر کلک کر کے Play دبائیں؛ آگے کے اسٹیج سے پہلے پچھلا اسٹیج کنفرم کرنا ضروری ہے۔</div>
         <div class="games-grid" id="gamesCatalog"></div>
       </div>
 
@@ -228,7 +229,7 @@
         <div class="scene-box">
           <div>
             <strong id="sceneTitle">Game</strong>
-            <div class="item-sub" id="stageMeta">Stage 1 • Auto-next after claim</div>
+            <div class="item-sub" id="stageMeta">Stage 1 • Confirm to unlock next</div>
             <span class="pill" id="diffPill">Normal</span>
             <span class="pill" id="rewardMeta">Ad Reward: 0</span>
           </div>
@@ -236,7 +237,7 @@
         <div class="grid" id="board"></div>
         <div class="row">
           <button id="checkStageBtn" class="sec" type="button">Verify Stage / چیک کریں</button>
-          <button id="watchAdBtn" type="button" disabled>Watch Full Ad &amp; Next Stage</button>
+          <button id="watchAdBtn" type="button" disabled>Watch Full Ad &amp; Confirm Next</button>
         </div>
         <div class="msg" id="gameMsg"></div>
       </div>
@@ -320,8 +321,8 @@
   const RULE_PAGES = [
     { t: "1/4 — Free to Play • 20 Games", en: "<ul><li>Zero deposit, zero extra charges.</li><li>20 moral, lab &amp; math games; no auto-hint.</li></ul>", ur: "<ul><li>کوئی ڈپازٹ یا ایکسٹرا چارجز نہیں۔</li><li>20 اخلاقی گیمز، لیب اور میتھس۔</li></ul>" },
     { t: "2/4 — Combined Wallet", en: "<ul><li>All games combine into one PKR balance.</li><li>Withdraw 100+ PKR.</li></ul>", ur: "<ul><li>تمام گیمز کا بیلنس ایک PKR والٹ میں جمع ہوتا ہے۔</li><li>100+ PKR ودڈرا کریں۔</li></ul>" },
-    { t: "3/4 — Payout Lock", en: "<ul><li>First wallet locks; secret WD code set on first withdraw.</li></ul>", ur: "<ul><li>پہلا والٹ لاک ہوتا ہے؛ خفیہ کوڈ پہلے ودڈرا پر بنتا ہے۔</li></ul>" },
-    { t: "4/4 — Strikes &amp; Helpdesk", en: "<ul><li>Respectful chat; 24/7 helpdesk.</li></ul>", ur: "<ul><li>مہذب گفتگو؛ 24/7 ہیلپ لائن۔</li></ul>" }
+    { t: "3/4 — Sequential Stages", en: "<ul><li>Confirm Stage 1 first, then Stage 2, 3, and 4 in order.</li></ul>", ur: "<ul><li>پہلے اسٹیج 1 کنفرم کریں، پھر 2، 3 اور 4 ترتیب سے۔</li></ul>" },
+    { t: "4/4 — Payout Lock &amp; Helpdesk", en: "<ul><li>First wallet locks; secret WD code set on first withdraw.</li></ul>", ur: "<ul><li>پہلا والٹ لاک ہوتا ہے؛ خفیہ کوڈ پہلے ودڈرا پر بنتا ہے۔</li></ul>" }
   ];
   const GAMES = [
     { id:"g1", name:"1. Moral Jigsaw", stages:30, mode:"jigsaw", base:65 },
@@ -346,7 +347,7 @@
     { id:"g20", name:"20. Civic Sense", stages:15, mode:"quiz", base:80, prompt:"Good habit?", opts:["Queue","Litter","Block","Shout"], ans:0 }
   ];
   const CHANNELS = ["Easypaisa","JazzCash","SadaPay","NayaPay","UPaisa","Meezan Bank","UBL","HBL","MCB Bank","Bank Alfalah","Bank of Punjab","Other PK Bank / Raast"];
-  const key = "piccraft_pk_v27";
+  const key = "piccraft_pk_v28";
   let state = JSON.parse(localStorage.getItem(key) || "null") || { rulesAccepted:false, voiceEnabled:true, volume:80, theme:"dark", accounts:{}, activeEmail:"", unlocked:false, pendingOtp:{}, resetOtp:{}, messages:[] };
   state.unlocked = false;
   let wizStep=0, forceWizard=false, authMode="signup", activeTab="home", gameOpen=false, gId=GAMES[0].id, piecesCount=36, stage=1, solvedAd=false, board=[], linkedPairs=new Set(), selectedIdx=-1, quizChoices=[], quizAns=-1, quizPick=-1, filter="ALL", fs=false;
@@ -355,6 +356,7 @@
   const acc = () => (state.activeEmail ? state.accounts[state.activeEmail] || null : null);
   const ageOf = (d) => { if(!d) return -1; const b=new Date(d+"T00:00:00"), n=new Date(); let a=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) a--; return a; };
   const rewardOf = (g,s) => g.base + Math.floor((s-1)/5)*5;
+  const confirmedStageFor = (a, gameId) => Math.max(1, Number(a.confirmedStage?.[gameId] || a.progress?.[gameId] || 1));
 
   function applyTheme() {
     document.body.classList.remove("theme-night","theme-day","theme-white");
@@ -417,22 +419,46 @@
     setTab(activeTab);
   }
 
+  function selectGameStage(gameId, pickedStage) {
+    const a = acc(), g = GAMES.find(x => x.id === gameId);
+    if (!a || !g) return;
+    const confS = confirmedStageFor(a, g.id);
+    const nextToConfirm = Math.min(g.stages, confS + 1);
+    if (pickedStage > confS) {
+      const msgUr = `اسٹیج ${confS} کنفرم ہے؛ اسٹیج ${pickedStage} سے پہلے اسٹیج ${nextToConfirm} کنفرم کریں۔`;
+      $("catalogNotice").textContent = `${msgUr} (Play disabled)`;
+      speakText(msgUr, "ur-PK");
+      return;
+    }
+    gId = g.id;
+    stage = pickedStage;
+    gameOpen = true;
+    $("gamesCatalogCard").classList.add("hidden");
+    $("gamePlayCard").classList.remove("hidden");
+    $("pieceCountSelect").classList.toggle("hidden", g.mode !== "jigsaw");
+    initBoard();
+  }
+
   function renderGamesCatalog() {
     const a = acc(); if (!a) return;
     $("gamesCatalog").innerHTML = GAMES.map(g => {
-      const currentS = Math.min(g.stages, a.progress?.[g.id] || 1);
-      return `<div class="game-card ${g.id===gId?"active":""}"><strong>${g.name}</strong><div class="item-sub">Ready: Stage ${currentS}/${g.stages} • +${rewardOf(g,currentS)} pts</div><button class="sm open-game-btn" data-g="${g.id}" type="button">Play Stage ${currentS}</button></div>`;
+      const confS = confirmedStageFor(a, g.id);
+      const nextS = Math.min(g.stages, confS + 1);
+      const stageBtns = [1, 2, 3, 4].filter(s => s <= g.stages).map(s => {
+        const locked = s > confS;
+        return `<button class="sm ${locked ? "sec" : ""} stage-pick-btn" data-g="${g.id}" data-s="${s}" type="button">${locked ? `🔒 S${s}` : `S${s}`}</button>`;
+      }).join("");
+      return `
+        <div class="game-card ${g.id===gId?"active":""}">
+          <strong>${g.name}</strong>
+          <div class="item-sub">Confirmed: Stage ${confS}/${g.stages} • Next: Stage ${nextS}</div>
+          <div class="row">${stageBtns}</div>
+          <button class="sm open-game-btn" data-g="${g.id}" data-s="${confS}" type="button">Play Stage ${confS} / پلے</button>
+        </div>
+      `;
     }).join("");
-    document.querySelectorAll(".open-game-btn").forEach(btn => btn.onclick = () => {
-      const a2 = acc(); gId = btn.dataset.g; const g = GAMES.find(x=>x.id===gId);
-      a2.progress = a2.progress || {};
-      if (!a2.progress[g.id]) a2.progress[g.id] = 1;
-      stage = Math.min(g.stages, a2.progress[g.id]);
-      gameOpen = true;
-      $("gamesCatalogCard").classList.add("hidden");
-      $("gamePlayCard").classList.remove("hidden");
-      $("pieceCountSelect").classList.toggle("hidden", g.mode !== "jigsaw");
-      initBoard();
+    document.querySelectorAll(".stage-pick-btn, .open-game-btn").forEach(btn => {
+      btn.onclick = () => selectGameStage(btn.dataset.g, Number(btn.dataset.s));
     });
   }
 
@@ -518,7 +544,7 @@
     const a=acc(); if(!a)return;
     const g=GAMES.find(x=>x.id===gId);
     const claimed=Boolean(a.claimed[`${gId}:${stage}`]);
-    $("stageMeta").textContent=`Stage ${stage}/${g.stages} • No Auto-Hint`;
+    $("stageMeta").textContent=`Stage ${stage}/${g.stages} • Confirmed: ${confirmedStageFor(a,gId)}`;
     $("rewardMeta").textContent=claimed?"Replay: 0":`Reward: +${rewardOf(g,stage)}`;
     $("coinsView").textContent=`${a.coins} pts`; $("playPointsView").textContent=`${a.coins} pts`;
     $("pkrView").textContent=`${(a.coins/COINS_PER_PKR).toFixed(2)} PKR`;
@@ -538,14 +564,20 @@
   $("pieceCountSelect").onchange=(e)=>{ piecesCount=Number(e.target.value); initBoard(); };
   $("shuffleBtn").onclick=()=>initBoard();
   $("toggleFullscreenBtn").onclick=()=>{ fs=!fs; document.body.classList.toggle("play-fullscreen",fs); };
-  $("checkStageBtn").onclick=()=>{ if(!isSolved()) return ($("gameMsg").textContent="Not solved yet / ابھی مکمل نہیں ہوا؛ خود حل کریں۔"); solvedAd=true; $("watchAdBtn").disabled=false; $("gameMsg").textContent="Solved! Watch full ad for next stage."; };
+  $("checkStageBtn").onclick=()=>{ if(!isSolved()) return ($("gameMsg").textContent="Not solved yet / ابھی مکمل نہیں ہوا؛ خود حل کریں۔"); solvedAd=true; $("watchAdBtn").disabled=false; $("gameMsg").textContent="Solved! Watch full ad to confirm next stage."; };
   $("watchAdBtn").onclick=async()=>{
     const a=acc(), g=GAMES.find(x=>x.id===gId); if(!a||!solvedAd)return;
     $("watchAdBtn").disabled=true; $("gameMsg").textContent="Watching ad...";
     await new Promise(r=>setTimeout(r,1500));
     solvedAd=false; const k=`${gId}:${stage}`;
-    if(!a.claimed[k]){ const rw=rewardOf(g,stage); a.claimed[k]=true; a.coins+=rw; a.earnedTotalCoins=(a.earnedTotalCoins||0)+rw; a.progress=a.progress||{}; const nextS=Math.min(g.stages,stage+1); a.progress[gId]=Math.max(a.progress[gId]||1,nextS); stage=nextS; }
-    save(); initBoard(); renderGamesCatalog(); $("gameMsg").textContent=`Claimed! Now on Stage ${stage}.`;
+    if(!a.claimed[k]){ const rw=rewardOf(g,stage); a.claimed[k]=true; a.coins+=rw; a.earnedTotalCoins=(a.earnedTotalCoins||0)+rw; }
+    a.confirmedStage = a.confirmedStage || {};
+    a.progress = a.progress || {};
+    const nextS = Math.min(g.stages, stage + 1);
+    a.confirmedStage[gId] = Math.max(confirmedStageFor(a, gId), nextS);
+    a.progress[gId] = a.confirmedStage[gId];
+    stage = nextS;
+    save(); initBoard(); renderGamesCatalog(); $("gameMsg").textContent=`Confirmed! Now on Stage ${stage}.`;
   };
 
   document.querySelectorAll(".theme-btn").forEach(b=>b.onclick=()=>{ state.theme=b.dataset.t; save(); applyTheme(); });
@@ -568,7 +600,7 @@
     const email=$("emailInput").value.trim().toLowerCase(), otp=$("otpInput").value.trim();
     if(state.pendingOtp.email!==email||state.pendingOtp.code!==otp) return ($("otpStatusText").textContent="Wrong OTP.");
     const p=state.pendingOtp.profile;
-    state.accounts[email]={...p,wdCode:"",lockedPayout:null,coins:0,earnedTotalCoins:0,claimed:{},progress:{},withdrawals:[]};
+    state.accounts[email]={...p,wdCode:"",lockedPayout:null,coins:0,earnedTotalCoins:0,claimed:{},progress:{},confirmedStage:{},withdrawals:[]};
     state.pendingOtp={}; state.activeEmail=""; state.unlocked=false; authMode="login"; $("loginEmailInput").value=email;
     save(); $("signupFields").classList.add("hidden"); $("loginFields").classList.remove("hidden"); renderScreens();
   };
@@ -612,7 +644,7 @@
   $("findMeBtn").onclick=()=>{ const a=acc(); if(a){$("lbSearch").value=a.handle;updateMeta();} };
   $("aiSendBtn").onclick=()=>{
     const q=$("aiInput").value.trim(); if(!q)return;
-    const ans="20 گیمز Games ٹیب میں ہیں، تھیم و والیوم Settings میں، 100+ PKR ودڈرا Withdraw میں اور صفر ڈپازٹ ہے۔";
+    const ans="20 گیمز Games ٹیب میں ہیں، پہلے اسٹیج 1 کنفرم کریں پھر 2، 3، 4؛ تھیم و والیوم Settings میں اور 100+ PKR ودڈرا Withdraw میں ہے۔";
     $("aiBox").innerHTML+=`<div class="bubble mine">${q}</div><div class="bubble"><strong>AI:</strong> ${ans}</div>`;
     $("aiInput").value=""; speakText(ans,"ur-PK");
   };
