@@ -109,7 +109,7 @@
         <span class="pill" id="sessionPill">Intro</span>
       </div>
     </div>
-    <div class="msg" id="topMsg">Zero deposit • Zero extra charges • 20 Games • 100+ PKR Withdraw</div>
+    <div class="msg" id="topMsg">Zero deposit • Zero extra charges • 23 Games • 100+ PKR Withdraw</div>
   </div>
   <div class="alert-box hidden" id="topAlert"></div>
 
@@ -117,7 +117,7 @@
   <div class="card wizard-card" id="rulesWizard">
     <div class="row" style="justify-content:space-between;"><h2 id="wizTitle">Welcome 1/4</h2><div class="step-dots" id="wizDots"></div></div>
     <div class="badges-grid">
-      <div class="badge-box">1. Pakistan Only</div><div class="badge-box">2. PKR Only</div><div class="badge-box">3. 20 Games</div>
+      <div class="badge-box">1. Pakistan Only</div><div class="badge-box">2. PKR Only</div><div class="badge-box">3. 23 Games</div>
       <div class="badge-box">4. No Deposit</div><div class="badge-box">5. Zero Charges</div><div class="badge-box">6. Min 100 PKR</div>
     </div>
     <div class="lang-block" id="wizEn"></div>
@@ -210,16 +210,16 @@
     <div id="tabGames" class="hidden">
       <div class="card" id="gamesCatalogCard">
         <div class="row" style="justify-content:space-between;">
-          <h2 style="margin:0;">All 20 Games / تمام 20 گیمز</h2>
+          <h2 style="margin:0;">All 23 Games / تمام 23 گیمز</h2>
           <span class="pill" id="playPointsView">0 pts</span>
         </div>
-        <div class="msg" id="catalogNotice">اسٹیج 1 پر کلک کر کے Play دبائیں؛ آگے کے اسٹیج سے پہلے پچھلا اسٹیج کنفرم کرنا ضروری ہے۔</div>
+        <div class="msg" id="catalogNotice">پہلے 3 گیمز (Territory Conquer، Candy Crush Match، Bubble Pop) سب سے اوپر ہیں؛ اسٹیج 1 پر Play دبائیں۔</div>
         <div class="games-grid" id="gamesCatalog"></div>
       </div>
 
       <div class="card hidden" id="gamePlayCard">
         <div class="row" style="justify-content:space-between;">
-          <button class="sec sm" id="backToGamesBtn" type="button">← Back to 20 Games / واپس</button>
+          <button class="sec sm" id="backToGamesBtn" type="button">← Back to Games / واپس</button>
           <div class="row">
             <select id="pieceCountSelect"><option value="36">36 (6×6)</option><option value="50">50 (10×5)</option><option value="72">72 (9×8)</option></select>
             <button class="sec sm" id="shuffleBtn" type="button">🔀 Shuffle</button>
@@ -294,7 +294,7 @@
       <div class="card">
         <h2>🎙️ AI Helpdesk / ہیلپ لائن (UR / PS / EN)</h2>
         <div class="chat-box" id="aiBox">
-          <div class="bubble"><strong>AI:</strong> السلام علیکم! 20 گیمز، سیٹنگز، OTP یا 100+ PKR ودڈرا کے بارے میں پوچھیں۔</div>
+          <div class="bubble"><strong>AI:</strong> السلام علیکم! 23 گیمز، سیٹنگز، OTP یا 100+ PKR ودڈرا کے بارے میں پوچھیں۔</div>
         </div>
         <div class="row" style="margin-top:8px;">
           <input id="aiInput" type="text" placeholder="پوچھیں / وپوښتئ / Ask..." />
@@ -319,35 +319,38 @@
 (() => {
   const COINS_PER_PKR = 100, MIN_WITHDRAW_PKR = 100;
   const RULE_PAGES = [
-    { t: "1/4 — Free to Play • 20 Games", en: "<ul><li>Zero deposit, zero extra charges.</li><li>20 moral, lab &amp; math games; no auto-hint.</li></ul>", ur: "<ul><li>کوئی ڈپازٹ یا ایکسٹرا چارجز نہیں۔</li><li>20 اخلاقی گیمز، لیب اور میتھس۔</li></ul>" },
+    { t: "1/4 — Free to Play • 23 Games", en: "<ul><li>Zero deposit, zero extra charges.</li><li>Top 3 games + 20 moral, lab &amp; math games; no auto-hint.</li></ul>", ur: "<ul><li>کوئی ڈپازٹ یا ایکسٹرا چارجز نہیں۔</li><li>پہلے 3 گیمز + 20 اخلاقی، لیب اور میتھ گیمز۔</li></ul>" },
     { t: "2/4 — Combined Wallet", en: "<ul><li>All games combine into one PKR balance.</li><li>Withdraw 100+ PKR.</li></ul>", ur: "<ul><li>تمام گیمز کا بیلنس ایک PKR والٹ میں جمع ہوتا ہے۔</li><li>100+ PKR ودڈرا کریں۔</li></ul>" },
     { t: "3/4 — Sequential Stages", en: "<ul><li>Confirm Stage 1 first, then Stage 2, 3, and 4 in order.</li></ul>", ur: "<ul><li>پہلے اسٹیج 1 کنفرم کریں، پھر 2، 3 اور 4 ترتیب سے۔</li></ul>" },
     { t: "4/4 — Payout Lock &amp; Helpdesk", en: "<ul><li>First wallet locks; secret WD code set on first withdraw.</li></ul>", ur: "<ul><li>پہلا والٹ لاک ہوتا ہے؛ خفیہ کوڈ پہلے ودڈرا پر بنتا ہے۔</li></ul>" }
   ];
   const GAMES = [
-    { id:"g1", name:"1. Moral Jigsaw", stages:30, mode:"jigsaw", base:65 },
-    { id:"g2", name:"2. Candy Match", stages:30, mode:"match", base:70 },
-    { id:"g3", name:"3. Color Sort", stages:30, mode:"sort", base:70 },
-    { id:"g4", name:"4. Cube 2×2", stages:20, mode:"grid", rows:2, cols:2, base:55 },
-    { id:"g5", name:"5. Cube 3×3", stages:25, mode:"grid", rows:3, cols:3, base:65 },
-    { id:"g6", name:"6. Grid 3×6", stages:25, mode:"grid", rows:3, cols:6, base:75 },
-    { id:"g7", name:"7. Grid 3×9", stages:25, mode:"grid", rows:3, cols:9, base:85 },
-    { id:"g8", name:"8. Grid 6×6", stages:25, mode:"grid", rows:6, cols:6, base:95 },
-    { id:"g9", name:"9. Grid 9×9", stages:20, mode:"grid", rows:9, cols:9, base:110 },
-    { id:"g10", name:"10. Line 1→1", stages:20, mode:"line", pairs:1, base:60 },
-    { id:"g11", name:"11. Line 2→2", stages:25, mode:"line", pairs:2, base:75 },
-    { id:"g12", name:"12. Line 3→3", stages:25, mode:"line", pairs:3, base:90 },
-    { id:"g13", name:"13. Lab: Water+Salt", stages:15, mode:"quiz", base:65, prompt:"Water + Salt?", opts:["Saline","Alloy","Plastic","Fuel"], ans:0 },
-    { id:"g14", name:"14. Lab: Water+Soil", stages:15, mode:"quiz", base:65, prompt:"Soil filter?", opts:["Layers","Iron","Glass","Magnet"], ans:0 },
-    { id:"g15", name:"15. Lab: Lemon+Soda", stages:15, mode:"quiz", base:75, prompt:"Safe fizz?", opts:["CO2","Gunpowder","Acid","Smoke"], ans:0 },
-    { id:"g16", name:"16. Lab: Sun+Plant", stages:15, mode:"quiz", base:75, prompt:"Sunlight helps?", opts:["Food & O2","Rust","Acid","Smoke"], ans:0 },
-    { id:"g17", name:"17. Math (+ / −)", stages:25, mode:"math_pm", base:70 },
-    { id:"g18", name:"18. Math (× / ÷)", stages:25, mode:"math_md", base:85 },
-    { id:"g19", name:"19. Future Sense", stages:15, mode:"quiz", base:80, prompt:"Smart budget?", opts:["Save First","Borrow","Ignore","Hide"], ans:0 },
-    { id:"g20", name:"20. Civic Sense", stages:15, mode:"quiz", base:80, prompt:"Good habit?", opts:["Queue","Litter","Block","Shout"], ans:0 }
+    { id:"t1", name:"1. Territory Conquer (State.io Style)", stages:30, mode:"territory", base:80 },
+    { id:"t2", name:"2. Candy Crush Match", stages:30, mode:"match", base:75 },
+    { id:"t3", name:"3. Bubble Pop Shooter", stages:30, mode:"bubble", base:75 },
+    { id:"g1", name:"4. Moral Jigsaw", stages:30, mode:"jigsaw", base:65 },
+    { id:"g2", name:"5. Candy Match", stages:30, mode:"match", base:70 },
+    { id:"g3", name:"6. Color Sort", stages:30, mode:"sort", base:70 },
+    { id:"g4", name:"7. Cube 2×2", stages:20, mode:"grid", rows:2, cols:2, base:55 },
+    { id:"g5", name:"8. Cube 3×3", stages:25, mode:"grid", rows:3, cols:3, base:65 },
+    { id:"g6", name:"9. Grid 3×6", stages:25, mode:"grid", rows:3, cols:6, base:75 },
+    { id:"g7", name:"10. Grid 3×9", stages:25, mode:"grid", rows:3, cols:9, base:85 },
+    { id:"g8", name:"11. Grid 6×6", stages:25, mode:"grid", rows:6, cols:6, base:95 },
+    { id:"g9", name:"12. Grid 9×9", stages:20, mode:"grid", rows:9, cols:9, base:110 },
+    { id:"g10", name:"13. Line 1→1", stages:20, mode:"line", pairs:1, base:60 },
+    { id:"g11", name:"14. Line 2→2", stages:25, mode:"line", pairs:2, base:75 },
+    { id:"g12", name:"15. Line 3→3", stages:25, mode:"line", pairs:3, base:90 },
+    { id:"g13", name:"16. Lab: Water+Salt", stages:15, mode:"quiz", base:65, prompt:"Water + Salt?", opts:["Saline","Alloy","Plastic","Fuel"], ans:0 },
+    { id:"g14", name:"17. Lab: Water+Soil", stages:15, mode:"quiz", base:65, prompt:"Soil filter?", opts:["Layers","Iron","Glass","Magnet"], ans:0 },
+    { id:"g15", name:"18. Lab: Lemon+Soda", stages:15, mode:"quiz", base:75, prompt:"Safe fizz?", opts:["CO2","Gunpowder","Acid","Smoke"], ans:0 },
+    { id:"g16", name:"19. Lab: Sun+Plant", stages:15, mode:"quiz", base:75, prompt:"Sunlight helps?", opts:["Food & O2","Rust","Acid","Smoke"], ans:0 },
+    { id:"g17", name:"20. Math (+ / −)", stages:25, mode:"math_pm", base:70 },
+    { id:"g18", name:"21. Math (× / ÷)", stages:25, mode:"math_md", base:85 },
+    { id:"g19", name:"22. Future Sense", stages:15, mode:"quiz", base:80, prompt:"Smart budget?", opts:["Save First","Borrow","Ignore","Hide"], ans:0 },
+    { id:"g20", name:"23. Civic Sense", stages:15, mode:"quiz", base:80, prompt:"Good habit?", opts:["Queue","Litter","Block","Shout"], ans:0 }
   ];
   const CHANNELS = ["Easypaisa","JazzCash","SadaPay","NayaPay","UPaisa","Meezan Bank","UBL","HBL","MCB Bank","Bank Alfalah","Bank of Punjab","Other PK Bank / Raast"];
-  const key = "piccraft_pk_v28";
+  const key = "piccraft_pk_v29";
   let state = JSON.parse(localStorage.getItem(key) || "null") || { rulesAccepted:false, voiceEnabled:true, volume:80, theme:"dark", accounts:{}, activeEmail:"", unlocked:false, pendingOtp:{}, resetOtp:{}, messages:[] };
   state.unlocked = false;
   let wizStep=0, forceWizard=false, authMode="signup", activeTab="home", gameOpen=false, gId=GAMES[0].id, piecesCount=36, stage=1, solvedAd=false, board=[], linkedPairs=new Set(), selectedIdx=-1, quizChoices=[], quizAns=-1, quizPick=-1, filter="ALL", fs=false;
@@ -478,7 +481,16 @@
   function initBoard() {
     const g = GAMES.find(x=>x.id===gId);
     solvedAd = false; $("watchAdBtn").disabled = true; selectedIdx = -1; linkedPairs = new Set(); quizPick = -1;
-    if (g.mode === "jigsaw") {
+    if (g.mode === "territory") {
+      $("board").style.gridTemplateColumns = "repeat(4,1fr)";
+      board = Array.from({length:16},(_,i)=> i < 3 ? "🔵" : (i > 12 ? "🔴" : "⚪"));
+      $("sceneTitle").textContent = `${g.name} — Stage ${stage} (Tap ⚪ to capture)`;
+    } else if (g.mode === "bubble") {
+      $("board").style.gridTemplateColumns = "repeat(6,1fr)";
+      const cols = ["🔴","🟡","🟢","🔵","🟣"];
+      board = Array.from({length:24},(_,i)=> cols[(i+stage)%cols.length]);
+      $("sceneTitle").textContent = `${g.name} — Stage ${stage} (Match 2 bubbles to pop)`;
+    } else if (g.mode === "jigsaw") {
       const cols = piecesCount===36?6:piecesCount===50?10:9;
       $("board").style.gridTemplateColumns = `repeat(${cols},1fr)`;
       board = shuffleArray(Array.from({length:piecesCount},(_,i)=>i+1), stage);
@@ -523,6 +535,16 @@
     }).join("");
     $("board").querySelectorAll(".tile").forEach(el=>el.onclick=()=>{
       const i=Number(el.dataset.i);
+      if(g.mode==="territory"){
+        if(board[i]==="⚪"||board[i]==="🔴") board[i]="🔵";
+        const r=board.findIndex(x=>x==="🔴"); if(r!==-1 && i%2===0) board[r]="🔵";
+        renderBoard(); return;
+      }
+      if(g.mode==="bubble"){
+        if(selectedIdx===-1){selectedIdx=i;renderBoard();return;}
+        if(selectedIdx!==i && board[selectedIdx]===board[i]){ board[selectedIdx]="💥"; board[i]="💥"; }
+        selectedIdx=-1; renderBoard(); return;
+      }
       if(g.mode==="quiz"||g.mode==="math_pm"||g.mode==="math_md"){ quizPick=i; renderBoard(); return; }
       if(g.mode==="line"){ const v=board[i]; if(v==="·")return; if(selectedIdx===-1){selectedIdx=i;renderBoard();return;} if(selectedIdx!==i&&board[selectedIdx]===v)linkedPairs.add(v); selectedIdx=-1; renderBoard(); return; }
       if(selectedIdx===-1){selectedIdx=i;renderBoard();return;}
@@ -533,6 +555,8 @@
 
   function isSolved() {
     const g=GAMES.find(x=>x.id===gId);
+    if(g.mode==="territory") return board.filter(x=>x==="🔵").length >= 10;
+    if(g.mode==="bubble") return board.filter(x=>x==="💥").length >= 6;
     if(g.mode==="quiz"||g.mode==="math_pm"||g.mode==="math_md") return quizPick===quizAns;
     if(g.mode==="jigsaw"||g.mode==="grid") return board.every((v,i)=>v===i+1);
     if(g.mode==="line") return linkedPairs.size>=g.pairs;
@@ -644,7 +668,7 @@
   $("findMeBtn").onclick=()=>{ const a=acc(); if(a){$("lbSearch").value=a.handle;updateMeta();} };
   $("aiSendBtn").onclick=()=>{
     const q=$("aiInput").value.trim(); if(!q)return;
-    const ans="20 گیمز Games ٹیب میں ہیں، پہلے اسٹیج 1 کنفرم کریں پھر 2، 3، 4؛ تھیم و والیوم Settings میں اور 100+ PKR ودڈرا Withdraw میں ہے۔";
+    const ans="23 گیمز Games ٹیب میں ہیں (پہلے 3 نئے گیمز سب سے اوپر)، اسٹیج 1 پر Play دبائیں، اور 100+ PKR ودڈرا Withdraw میں ہے۔";
     $("aiBox").innerHTML+=`<div class="bubble mine">${q}</div><div class="bubble"><strong>AI:</strong> ${ans}</div>`;
     $("aiInput").value=""; speakText(ans,"ur-PK");
   };
