@@ -10,7 +10,7 @@
     body.theme-day { --bg:#e2e8f0; --card:#f8fafc; --txt:#0f172a; --muted:#475569; --line:#cbd5e1; }
     body.theme-white { --bg:#ffffff; --card:#f1f5f9; --txt:#0f172a; --muted:#334155; --line:#cbd5e1; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--txt); padding:14px 14px 86px; overflow-x:hidden; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:14px 14px 88px; overflow-x:hidden; }
     .wrap { max-width:780px; margin:0 auto; }
     .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; border:1px solid var(--line); }
     .wizard-card { border-color:#f59e0b; }
@@ -95,7 +95,7 @@
     var el = document.getElementById("rippleIntro"), btn = document.getElementById("skipIntroBtn");
     function hide() { if (!el) return; el.classList.add("hidden"); el.style.display = "none"; }
     if (btn) btn.addEventListener("click", hide);
-    var t = setTimeout(hide, 1800);
+    var t = setTimeout(hide, 1600);
     window.addEventListener("error", function () { clearTimeout(t); hide(); });
   })();
 </script>
@@ -206,7 +206,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: GAMES (All 20 visible + Play + Back + Auto-Next Stage) -->
+    <!-- TAB 2: GAMES -->
     <div id="tabGames" class="hidden">
       <div class="card" id="gamesCatalogCard">
         <div class="row" style="justify-content:space-between;">
@@ -221,6 +221,7 @@
           <button class="sec sm" id="backToGamesBtn" type="button">← Back to 20 Games / واپس</button>
           <div class="row">
             <select id="pieceCountSelect"><option value="36">36 (6×6)</option><option value="50">50 (10×5)</option><option value="72">72 (9×8)</option></select>
+            <button class="sec sm" id="shuffleBtn" type="button">🔀 Shuffle</button>
             <button class="sec sm" id="toggleFullscreenBtn" type="button">⛶ Fullscreen</button>
           </div>
         </div>
@@ -241,7 +242,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: SETTINGS (Dark/Night/Day/White + Volume) -->
+    <!-- TAB 3: SETTINGS -->
     <div id="tabSettings" class="hidden">
       <div class="card">
         <h2>Settings / سیٹنگز</h2>
@@ -345,7 +346,7 @@
     { id:"g20", name:"20. Civic Sense", stages:15, mode:"quiz", base:80, prompt:"Good habit?", opts:["Queue","Litter","Block","Shout"], ans:0 }
   ];
   const CHANNELS = ["Easypaisa","JazzCash","SadaPay","NayaPay","UPaisa","Meezan Bank","UBL","HBL","MCB Bank","Bank Alfalah","Bank of Punjab","Other PK Bank / Raast"];
-  const key = "piccraft_pk_v26";
+  const key = "piccraft_pk_v27";
   let state = JSON.parse(localStorage.getItem(key) || "null") || { rulesAccepted:false, voiceEnabled:true, volume:80, theme:"dark", accounts:{}, activeEmail:"", unlocked:false, pendingOtp:{}, resetOtp:{}, messages:[] };
   state.unlocked = false;
   let wizStep=0, forceWizard=false, authMode="signup", activeTab="home", gameOpen=false, gId=GAMES[0].id, piecesCount=36, stage=1, solvedAd=false, board=[], linkedPairs=new Set(), selectedIdx=-1, quizChoices=[], quizAns=-1, quizPick=-1, filter="ALL", fs=false;
@@ -419,12 +420,14 @@
   function renderGamesCatalog() {
     const a = acc(); if (!a) return;
     $("gamesCatalog").innerHTML = GAMES.map(g => {
-      const maxS = Math.min(g.stages, a.progress?.[g.id] || 1);
-      return `<div class="game-card ${g.id===gId?"active":""}"><strong>${g.name}</strong><div class="item-sub">Stage ${maxS}/${g.stages} • +${rewardOf(g,maxS)} pts</div><button class="sm open-game-btn" data-g="${g.id}" type="button">Play Stage ${maxS}</button></div>`;
+      const currentS = Math.min(g.stages, a.progress?.[g.id] || 1);
+      return `<div class="game-card ${g.id===gId?"active":""}"><strong>${g.name}</strong><div class="item-sub">Ready: Stage ${currentS}/${g.stages} • +${rewardOf(g,currentS)} pts</div><button class="sm open-game-btn" data-g="${g.id}" type="button">Play Stage ${currentS}</button></div>`;
     }).join("");
     document.querySelectorAll(".open-game-btn").forEach(btn => btn.onclick = () => {
       const a2 = acc(); gId = btn.dataset.g; const g = GAMES.find(x=>x.id===gId);
-      stage = Math.min(g.stages, a2.progress?.[g.id] || 1);
+      a2.progress = a2.progress || {};
+      if (!a2.progress[g.id]) a2.progress[g.id] = 1;
+      stage = Math.min(g.stages, a2.progress[g.id]);
       gameOpen = true;
       $("gamesCatalogCard").classList.add("hidden");
       $("gamePlayCard").classList.remove("hidden");
@@ -433,20 +436,30 @@
     });
   }
 
+  function shuffleArray(arr, seed) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = (i * 7 + seed * 13 + Math.floor(Math.random() * 11)) % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    if (copy.every((v, i) => v === i + 1) && copy.length > 1) {
+      const mid = Math.floor(copy.length / 2);
+      return copy.slice(mid).concat(copy.slice(0, mid));
+    }
+    return copy;
+  }
+
   function initBoard() {
     const g = GAMES.find(x=>x.id===gId);
     solvedAd = false; $("watchAdBtn").disabled = true; selectedIdx = -1; linkedPairs = new Set(); quizPick = -1;
     if (g.mode === "jigsaw") {
       const cols = piecesCount===36?6:piecesCount===50?10:9;
       $("board").style.gridTemplateColumns = `repeat(${cols},1fr)`;
-      board = Array.from({length:piecesCount},(_,i)=>i+1);
-      for(let i=board.length-1;i>0;i--){ const j=(i*7+stage*13)%(i+1); [board[i],board[j]]=[board[j],board[i]]; }
-      if(board.every((v,i)=>v===i+1)) [board[0],board[1]]=[board[1],board[0]];
+      board = shuffleArray(Array.from({length:piecesCount},(_,i)=>i+1), stage);
       $("sceneTitle").textContent = `${g.name} — Stage ${stage}`;
     } else if (g.mode === "grid") {
       $("board").style.gridTemplateColumns = `repeat(${g.cols},1fr)`;
-      board = Array.from({length:g.rows*g.cols},(_,i)=>i+1);
-      for(let i=board.length-1;i>0;i--){ const j=(i*5+stage*11)%(i+1); [board[i],board[j]]=[board[j],board[i]]; }
+      board = shuffleArray(Array.from({length:g.rows*g.cols},(_,i)=>i+1), stage);
       $("sceneTitle").textContent = `${g.name} — Stage ${stage}`;
     } else if (g.mode === "line") {
       $("board").style.gridTemplateColumns = "repeat(6,1fr)";
@@ -523,6 +536,7 @@
   document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
   $("backToGamesBtn").onclick=()=>{ fs=false; document.body.classList.remove("play-fullscreen"); gameOpen=false; $("gamePlayCard").classList.add("hidden"); $("gamesCatalogCard").classList.remove("hidden"); renderGamesCatalog(); };
   $("pieceCountSelect").onchange=(e)=>{ piecesCount=Number(e.target.value); initBoard(); };
+  $("shuffleBtn").onclick=()=>initBoard();
   $("toggleFullscreenBtn").onclick=()=>{ fs=!fs; document.body.classList.toggle("play-fullscreen",fs); };
   $("checkStageBtn").onclick=()=>{ if(!isSolved()) return ($("gameMsg").textContent="Not solved yet / ابھی مکمل نہیں ہوا؛ خود حل کریں۔"); solvedAd=true; $("watchAdBtn").disabled=false; $("gameMsg").textContent="Solved! Watch full ad for next stage."; };
   $("watchAdBtn").onclick=async()=>{
@@ -537,7 +551,7 @@
   document.querySelectorAll(".theme-btn").forEach(b=>b.onclick=()=>{ state.theme=b.dataset.t; save(); applyTheme(); });
   $("voiceToggleBtn").onclick=()=>{ state.voiceEnabled=!state.voiceEnabled; save(); applyTheme(); };
   $("volumeSlider").oninput=(e)=>{ state.volume=Number(e.target.value); save(); applyTheme(); };
-  $("replayIntroBtn").onclick=()=>{ const el=$("rippleIntro"); el.style.display="flex"; el.classList.remove("hidden"); setTimeout(()=>{ el.classList.add("hidden"); el.style.display="none"; },1800); };
+  $("replayIntroBtn").onclick=()=>{ const el=$("rippleIntro"); el.style.display="flex"; el.classList.remove("hidden"); setTimeout(()=>{ el.classList.add("hidden"); el.style.display="none"; },1600); };
   $("wizPrevBtn").onclick=()=>{ if(wizStep>0){wizStep--;renderWizard();} };
   $("wizNextBtn").onclick=()=>{ if(wizStep<RULE_PAGES.length-1){wizStep++;renderWizard();return;} if(forceWizard){forceWizard=false;renderScreens();return;} if(!$("wizAckChk").checked)return; state.rulesAccepted=true; authMode="signup"; save(); renderScreens(); };
   $("reopenRulesBtn").onclick=()=>{ wizStep=0; forceWizard=true; renderScreens(); };
