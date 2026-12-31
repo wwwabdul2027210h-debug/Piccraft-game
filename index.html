@@ -10,14 +10,43 @@
     body { margin:0; background:var(--bg); color:var(--txt); padding:14px; overflow-x:hidden; }
     .wrap { max-width:760px; margin:0 auto; }
     .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; border:1px solid #334155; }
-    .wizard-card { border-color:#f59e0b; background:#1c1917; }
-    .lang-block { background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-top:8px; font-size:13px; line-height:1.6; }
+
+    /* Full-Screen 6-Point Set Cover Wizard */
+    .wizard-fullscreen {
+      position:fixed; inset:0; z-index:9500;
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(14,165,233,.28), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(249,115,22,.24), transparent 48%),
+        linear-gradient(160deg, #071122 0%, #0f172a 55%, #111827 100%);
+      overflow-y:auto;
+    }
+    .wizard-cover {
+      width:100%; max-width:680px;
+      background:rgba(20,27,45,.94);
+      border:1px solid rgba(251,191,36,.45);
+      border-radius:22px; padding:22px;
+      box-shadow:0 24px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .cover-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .cover-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+      background:rgba(14,165,233,.18); color:#bae6fd; border:1px solid rgba(56,189,248,.45);
+    }
+    .cover-progress { width:100%; height:6px; border-radius:999px; background:#0f172a; overflow:hidden; margin:10px 0 14px; }
+    .cover-progress > i { display:block; height:100%; background:linear-gradient(90deg,#38bdf8,#f97316); transition:width .35s ease; }
+
+    .lang-block { background:#0f172a; border:1px solid #334155; border-radius:14px; padding:14px; margin-top:10px; font-size:14px; line-height:1.7; }
+    .lang-block ul { margin:6px 0 0; padding-inline-start:18px; }
     .rtl { direction:rtl; text-align:right; }
     .step-dots { display:flex; gap:6px; align-items:center; }
-    .dot { width:10px; height:10px; border-radius:999px; background:#334155; }
-    .dot.active { background:var(--accent); width:24px; }
+    .dot { width:9px; height:9px; border-radius:999px; background:#334155; transition:all .25s ease; }
+    .dot.active { background:var(--accent); width:22px; }
     .alert-box { border:1px solid var(--bad); background:#3b0d12; color:#fecaca; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13px; }
     h1,h2,h3 { margin:0 0 8px; }
+    .field-lbl { display:block; font-size:12px; color:#cbd5e1; margin:8px 0 4px; font-weight:600; }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     input,select,button { border-radius:10px; border:1px solid #475569; padding:10px 12px; font-size:14px; }
     input,select { background:#0f172a; color:var(--txt); flex:1; min-width:140px; }
@@ -34,7 +63,7 @@
     .tile.sel { outline:2px solid #f97316; }
     .tile.link { border-color:#38bdf8; color:#bae6fd; background:#082f49; }
     .msg { font-size:13px; color:#fde68a; min-height:20px; margin-top:6px; }
-    .chk { display:flex; gap:8px; align-items:flex-start; font-size:13px; color:#e2e8f0; margin-top:8px; }
+    .chk { display:flex; gap:8px; align-items:flex-start; font-size:13px; color:#e2e8f0; margin-top:10px; }
     .chk input { width:auto; min-width:auto; flex:none; margin-top:3px; }
     .list { font-size:13px; display:flex; flex-direction:column; gap:8px; }
     .item { background:#0f172a; padding:10px; border-radius:10px; border:1px solid #334155; }
@@ -48,7 +77,7 @@
     .chat-box { max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; background:#0f172a; padding:10px; border-radius:10px; border:1px solid #334155; }
     .bubble { padding:8px 10px; border-radius:10px; background:#1e293b; font-size:13px; }
     .bubble.mine { background:#3b2010; border:1px solid #f97316; }
-    .hidden { display:none; }
+    .hidden { display:none !important; }
 
     /* Water Ripple Splash Intro */
     .ripple-intro {
@@ -57,11 +86,7 @@
       background:radial-gradient(circle at center, #0c4a6e 0%, #0f172a 65%, #020617 100%);
       overflow:hidden; transition:opacity .55s ease, transform .8s cubic-bezier(.22,1,.36,1);
     }
-    .ripple-intro.sweep-out {
-      opacity:0;
-      transform:scaleX(1.35) translateX(0);
-      pointer-events:none;
-    }
+    .ripple-intro.sweep-out { opacity:0; transform:scaleX(1.35) translateX(0); pointer-events:none; }
     .ripple-ring {
       position:absolute; width:140px; height:140px; border-radius:50%;
       border:3px solid rgba(56,189,248,.75);
@@ -70,34 +95,26 @@
     }
     .ripple-ring:nth-child(2) { animation-delay:.28s; border-color:rgba(125,211,252,.6); }
     .ripple-ring:nth-child(3) { animation-delay:.56s; border-color:rgba(249,115,22,.55); }
-    .ripple-brand {
-      position:relative; z-index:2; text-align:center;
-      animation:brandDrift 2.4s ease forwards;
+    .ripple-brand { position:relative; z-index:2; text-align:center; animation:brandDrift 2.4s ease forwards; }
+    .ripple-title { font-size:42px; font-weight:900; letter-spacing:1.5px; margin:0; color:#f8fafc; text-shadow:0 6px 26px rgba(14,165,233,.55); }
+    .ripple-sub { margin-top:8px; font-size:14px; color:#bae6fd; background:rgba(15,23,42,.72); border:1px solid rgba(125,211,252,.35); padding:5px 14px; border-radius:999px; display:inline-block; }
+    .ripple-skip { position:relative; z-index:3; margin-top:24px; background:rgba(30,41,59,.85); border:1px solid #475569; color:#e2e8f0; font-size:12px; padding:6px 14px; }
+    @keyframes waterWave { 0%{transform:scale(.25);opacity:.95;} 75%{transform:scale(4.6);opacity:.38;} 100%{transform:scale(6.2) scaleX(1.55);opacity:0;} }
+    @keyframes brandDrift { 0%{opacity:0;transform:scale(.75);} 22%{opacity:1;transform:scale(1.04);} 68%{opacity:1;transform:scale(1) translateX(0);} 100%{opacity:0;transform:scale(1.12) translateX(120px);} }
+
+    /* Floating Helpdesk Monogram */
+    .help-fab {
+      position:fixed; right:16px; bottom:16px; z-index:9600;
+      width:58px; height:58px; border-radius:999px; padding:0;
+      display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,#0284c7,#f97316);
+      box-shadow:0 10px 26px rgba(0,0,0,.45); border:2px solid #e0f2fe; font-size:24px;
     }
-    .ripple-title {
-      font-size:42px; font-weight:900; letter-spacing:1.5px; margin:0;
-      color:#f8fafc; text-shadow:0 6px 26px rgba(14,165,233,.55);
-    }
-    .ripple-sub {
-      margin-top:8px; font-size:14px; color:#bae6fd;
-      background:rgba(15,23,42,.72); border:1px solid rgba(125,211,252,.35);
-      padding:5px 14px; border-radius:999px; display:inline-block;
-    }
-    .ripple-skip {
-      position:relative; z-index:3; margin-top:24px;
-      background:rgba(30,41,59,.85); border:1px solid #475569; color:#e2e8f0;
-      font-size:12px; padding:6px 14px;
-    }
-    @keyframes waterWave {
-      0% { transform:scale(.25); opacity:.95; }
-      75% { transform:scale(4.6); opacity:.38; }
-      100% { transform:scale(6.2) scaleX(1.55); opacity:0; }
-    }
-    @keyframes brandDrift {
-      0% { opacity:0; transform:scale(.75); }
-      22% { opacity:1; transform:scale(1.04); }
-      68% { opacity:1; transform:scale(1) translateX(0); }
-      100% { opacity:0; transform:scale(1.12) translateX(120px); }
+    .help-drawer {
+      position:fixed; right:16px; bottom:84px; z-index:9601;
+      width:min(360px, calc(100vw - 32px));
+      background:#1e293b; border:1px solid #38bdf8; border-radius:16px;
+      padding:12px; box-shadow:0 16px 38px rgba(0,0,0,.55);
     }
 
     body.play-fullscreen { padding:0; background:#020617; }
@@ -105,23 +122,42 @@
     body.play-fullscreen #headerCard, body.play-fullscreen #rulesWizard, body.play-fullscreen #authCard,
     body.play-fullscreen #lockCard, body.play-fullscreen #topAlert, body.play-fullscreen #statsCard,
     body.play-fullscreen #lbCard, body.play-fullscreen #chatCard, body.play-fullscreen #wdCard,
-    body.play-fullscreen #historyCard, body.play-fullscreen #helpCard { display:none !important; }
+    body.play-fullscreen #historyCard, body.play-fullscreen .help-fab, body.play-fullscreen .help-drawer { display:none !important; }
     body.play-fullscreen #appArea { display:flex !important; flex:1; flex-direction:column; margin:0; }
     body.play-fullscreen #gameCard { flex:1; border-radius:0; border:none; margin:0; overflow-y:auto; }
   </style>
 </head>
 <body>
-<!-- Water Ripple Splash Intro -->
 <div class="ripple-intro" id="rippleIntro" aria-hidden="true">
-  <div class="ripple-ring"></div>
-  <div class="ripple-ring"></div>
-  <div class="ripple-ring"></div>
+  <div class="ripple-ring"></div><div class="ripple-ring"></div><div class="ripple-ring"></div>
   <div class="ripple-brand">
     <div style="font-size:46px;margin-bottom:6px;">💧🧩</div>
     <h1 class="ripple-title">PicCraft</h1>
-    <div class="ripple-sub">Pakistan Only • PKR • Moral Puzzles &amp; Safe Lab</div>
+    <div class="ripple-sub">Pakistan Only • PKR • Zero Deposit • No Extra Charges</div>
   </div>
   <button class="ripple-skip" id="skipIntroBtn" type="button">Skip / آگے بڑھیں</button>
+</div>
+
+<!-- 0. Full-Screen 6-Point Rules Cover Wizard -->
+<div class="wizard-fullscreen hidden" id="rulesWizard">
+  <div class="wizard-cover">
+    <div class="cover-top">
+      <span class="cover-badge" id="wizBadge">💧 PicCraft Cover • 1 / 6</span>
+      <div class="step-dots" id="wizDots"></div>
+    </div>
+    <h2 id="wizTitle" style="font-size:22px;">Rules &amp; Safety — 1/6</h2>
+    <div class="cover-progress"><i id="wizBar" style="width:16.6%;"></i></div>
+    <div class="lang-block" id="wizEn"></div>
+    <div class="lang-block rtl" id="wizUr"></div>
+    <label class="chk hidden" id="wizAckWrap">
+      <input id="wizAckChk" type="checkbox" />
+      <span>I agree / میں تسلیم کرتا ہوں — All 6 rules accepted; proceed to 18+ Sign Up / Login.</span>
+    </label>
+    <div class="row" style="margin-top:16px; justify-content:space-between;">
+      <button class="sec" id="wizPrevBtn">Back / پیچھے</button>
+      <button id="wizNextBtn">Next / آگے</button>
+    </div>
+  </div>
 </div>
 
 <div class="wrap">
@@ -138,30 +174,14 @@
       <span class="pill">Pakistan Only / صرف پاکستان</span>
       <span class="pill">PKR Only / صرف PKR</span>
       <span class="pill">20 Moral &amp; Lab Games</span>
+      <span class="pill">No Deposit / کوئی ڈپازٹ نہیں</span>
+      <span class="pill">Zero Charges / کوئی ایکسٹرا چارجز نہیں</span>
       <span class="pill">Min Withdraw: 100 PKR+</span>
     </div>
-    <div class="msg" id="topMsg">4-page rules first / پہلے 4 صفحات کے قوانین، then Gmail &amp; phone signup / پھر جی میل و نمبر سے سائن اپ۔</div>
+    <div class="msg" id="topMsg">Earn without investing a single rupee — no deposit, no extra charges / ایک پیسہ لگائے بغیر کمائیں، کوئی ڈپازٹ یا ایکسٹرا چارجز نہیں۔</div>
   </div>
 
   <div class="alert-box hidden" id="topAlert"></div>
-
-  <!-- 0. 4-Page Rules Wizard -->
-  <div class="card wizard-card" id="rulesWizard">
-    <div class="row" style="justify-content:space-between;">
-      <h2 id="wizTitle">Rules &amp; Safety / قوانین — 1/4</h2>
-      <div class="step-dots" id="wizDots"></div>
-    </div>
-    <div class="lang-block" id="wizEn"></div>
-    <div class="lang-block rtl" id="wizUr"></div>
-    <label class="chk hidden" id="wizAckWrap">
-      <input id="wizAckChk" type="checkbox" />
-      <span>I agree / میں تسلیم کرتا ہوں — Safe moral learning, no stage skip, secret withdrawal code &amp; 18+.</span>
-    </label>
-    <div class="row" style="margin-top:12px; justify-content:space-between;">
-      <button class="sec" id="wizPrevBtn">Back / پیچھے</button>
-      <button id="wizNextBtn">Next / آگے</button>
-    </div>
-  </div>
 
   <!-- 1. Signup / Login -->
   <div class="card hidden" id="authCard">
@@ -170,25 +190,31 @@
         <button id="tabSignup" class="sm active-tab">Sign Up / نیا سائن اپ (18+)</button>
         <button id="tabLogin" class="sm sec">Login OTP / لاگ ان OTP</button>
       </div>
-      <button class="sec sm" id="reopenRulesBtn">Rules / قوانین</button>
+      <button class="sec sm" id="reopenRulesBtn">6 Rules / قوانین</button>
     </div>
     <div id="signupFields">
+      <label class="field-lbl" for="nameInput">Full Name &amp; Handle / پورا نام</label>
       <div class="row">
         <input id="nameInput" type="text" placeholder="Name / نام (e.g. AbdulHameed → #3510)" />
         <select id="handleSymbolSelect" style="max-width:110px;"><option value="#">#</option><option value="@">@</option></select>
-        <input id="dobInput" type="date" aria-label="DOB / تاریخِ پیدائش" />
       </div>
-      <div class="row" style="margin-top:8px;">
+      <label class="field-lbl" for="dobInput">Date of Birth / تاریخِ پیدائش (18+ Required)</label>
+      <div class="row">
+        <input id="dobInput" type="date" aria-label="Date of Birth / تاریخِ پیدائش" title="Date of Birth / تاریخِ پیدائش" />
+      </div>
+      <label class="field-lbl" for="phoneInput">Mobile Number &amp; Login PIN / موبائل نمبر و لاگ ان پن</label>
+      <div class="row">
         <input id="phoneInput" type="tel" placeholder="+92 3xx xxxxxxx / موبائل نمبر" />
         <input id="setupPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Login PIN / لاگ ان پن (4-6)" />
-        <input id="setupWdCodeInput" type="password" inputmode="numeric" maxlength="6" placeholder="Secret WD Code / خفیہ کوڈ (4-6)" />
       </div>
-      <label class="chk"><input id="adultConfirm" type="checkbox" /><span>I confirm 18+, personal Gmail &amp; secret withdrawal code / میں 18+، ذاتی جی میل اور خفیہ کوڈ کی تصدیق کرتا ہوں.</span></label>
+      <label class="chk"><input id="adultConfirm" type="checkbox" /><span>I confirm 18+, personal Gmail &amp; zero deposit / میں 18+، ذاتی جی میل اور بغیر ڈپازٹ کے تصدیق کرتا ہوں.</span></label>
     </div>
-    <div class="row" style="margin-top:8px;">
+    <label class="field-lbl" for="emailInput">Personal Gmail / ذاتی جی میل</label>
+    <div class="row">
       <input id="emailInput" type="email" placeholder="Gmail / جی میل (name@gmail.com)" />
       <button id="sendOtpBtn">Send OTP / او ٹی پی بھیجیں</button>
     </div>
+    <div class="item-sub" id="otpStatusText" style="margin-top:4px;"></div>
     <div class="row" style="margin-top:8px;">
       <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="6-Digit OTP / 6 ہندسوں کا او ٹی پی" />
       <button id="verifyOtpBtn" class="sec">Verify &amp; Open / تصدیق و کھولیں</button>
@@ -230,7 +256,6 @@
       <div class="item-sub" id="profileInfo"></div>
     </div>
 
-    <!-- 20 Moral, Lab & Fill-in-the-Blank Math Mini-Games -->
     <div class="card" id="gameCard">
       <div class="row" style="justify-content:space-between;">
         <div><strong id="playHandleView">User</strong> • <span class="pill" id="playPointsView">0 pts</span></div>
@@ -290,7 +315,7 @@
     </div>
 
     <div class="card" id="wdCard">
-      <h3>Withdraw / ودڈرا (Pakistan Only • 100 PKR+ • Locked Account + Secret Code)</h3>
+      <h3>Withdraw / ودڈرا (Pakistan Only • 100 PKR+ • Zero Charges)</h3>
       <div class="item-sub" id="lockedPayoutInfo" style="margin-bottom:8px;"></div>
       <div class="row">
         <select id="wdChannel"></select>
@@ -301,7 +326,7 @@
         <input id="wdAccount" type="text" placeholder="03xxxxxxxxx / PK.. IBAN" />
       </div>
       <div class="row" style="margin-top:8px;">
-        <input id="wdSecretInput" type="password" inputmode="numeric" maxlength="6" placeholder="Secret WD Code / خفیہ ودڈرا کوڈ" />
+        <input id="wdSecretInput" type="password" inputmode="numeric" maxlength="6" placeholder="Set / Enter Secret WD Code (4-6)" />
         <label class="chk" style="margin:0;"><input id="wdBioConfirm" type="checkbox" /><span>Biometric / OTP Confirm</span></label>
         <button id="wdBtn">Submit Pending</button>
       </div>
@@ -319,27 +344,39 @@
       <div class="list" id="wdList"></div>
     </div>
   </div>
+</div>
 
-  <div class="card" id="helpCard">
-    <h3>24/7 AI Helpdesk / ہیلپ لائن</h3>
-    <div class="chat-box" id="aiBox">
-      <div class="bubble"><strong>AI Helpdesk:</strong> Combined balance across all 20 games; withdraw 100 PKR or more anytime.</div>
-    </div>
-    <div class="row" style="margin-top:8px;">
-      <input id="aiInput" type="text" placeholder="Ask help / سوال لکھیں..." />
-      <button id="aiSendBtn" class="sec">Ask / پوچھیں</button>
-    </div>
+<!-- Floating Helpdesk Monogram + Drawer -->
+<button class="help-fab" id="helpFabBtn" type="button" title="AI Helpdesk / ہیلپ لائن">🎙️</button>
+<div class="help-drawer hidden" id="helpDrawer">
+  <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+    <strong>🎙️ AI Helpdesk (UR / PS / EN)</strong>
+    <button class="sec sm" id="closeHelpBtn" type="button">✕</button>
+  </div>
+  <div class="chat-box" id="aiBox" style="max-height:180px;">
+    <div class="bubble"><strong>AI:</strong> السلام علیکم! بغیر ڈپازٹ و ایکسٹرا چارجز کے 20 گیمز، OTP یا 100+ PKR ودڈرا کے بارے میں پوچھیں۔</div>
+  </div>
+  <div class="row" style="margin-top:8px;">
+    <input id="aiInput" type="text" placeholder="پوچھیں / وپوښتئ / Ask..." />
+    <button class="sec sm" id="aiMicBtn" type="button" title="Voice Input">🎤</button>
+    <button class="sm" id="aiSendBtn" type="button">Ask</button>
   </div>
 </div>
 
 <script>
 (() => {
+  const EMAILJS_PUBLIC_KEY = "";
+  const EMAILJS_SERVICE_ID = "";
+  const EMAILJS_TEMPLATE_ID = "";
+
   const COINS_PER_PKR = 100, MIN_WITHDRAW_PKR = 100;
   const RULE_PAGES = [
-    { t: "1/4 — 20 Moral, Lab & Fill-in Math", en: "<ul><li>Solve missing-number math (e.g. 2 × [ ? ] = 16), safe school labs, puzzles &amp; grids.</li><li>No auto-hint; normal → medium → hard progression.</li></ul>", ur: "<ul><li>خالی جگہ والے میتھس (مثلاً 2 × [ ? ] = 16)، محفوظ لیب، پزلز اور گرڈز۔</li><li>کوئی آٹو سگنل نہیں؛ نارمل → میڈیم → ہارڈ۔</li></ul>" },
-    { t: "2/4 — Combined Wallet Balance", en: "<ul><li>Points from every game combine into one PKR balance.</li><li>Withdraw 100 PKR or any higher amount you have earned.</li></ul>", ur: "<ul><li>تمام گیمز کے پوائنٹس ایک ہی PKR بیلنس میں جمع ہوتے ہیں۔</li><li>100 PKR یا اس سے زیادہ جتنی رقم موجود ہو ودڈرا کریں۔</li></ul>" },
-    { t: "3/4 — Pakistan Payout Lock / پے آؤٹ لاک", en: "<ul><li>Pakistan PKR only; first saved wallet/bank locks to your profile.</li><li>Secret Withdrawal Code + Biometric/OTP required before transfer.</li></ul>", ur: "<ul><li>صرف پاکستان (PKR)؛ پہلا محفوظ والٹ/بینک لاک ہو جائے گا۔</li><li>ٹرانسفر سے پہلے خفیہ ودڈرا کوڈ + Biometric/OTP لازمی۔</li></ul>" },
-    { t: "4/4 — Strikes & 24/7 Helpdesk / وارنٹس و ہیلپ لائن", en: "<ul><li>Abuse: 3d → 7d → 30d → Ban.</li><li>24/7 Helpdesk &amp; withdrawal stay open; reopen always requires lock unlock.</li></ul>", ur: "<ul><li>بدکلامی: 3 دن → 7 دن → 30 دن → بینڈ۔</li><li>24/7 ہیلپ لائن و ودڈرا کھلا؛ دوبارہ کھولنے پر ان لاک لازمی۔</li></ul>" }
+    { t: "1/6 — Pakistan Only • PKR • Zero Deposit", en: "<ul><li>Built strictly for Pakistan in PKR currency.</li><li>Earn without investing a single rupee: no deposit, no entry fee, no extra charges.</li></ul>", ur: "<ul><li>صرف پاکستان اور PKR کرنسی کے لیے۔</li><li>ایک پیسہ لگائے بغیر کمائیں: کوئی ڈپازٹ، کوئی انٹری فیس یا ایکسٹرا چارجز نہیں۔</li></ul>" },
+    { t: "2/6 — 20 Moral, Lab & Fill-in Math Games", en: "<ul><li>20 puzzles, grids, safe school labs &amp; missing-number math (e.g. 2 × [ ? ] = 16).</li><li>No auto-hint; normal → medium → hard progression.</li></ul>", ur: "<ul><li>20 منی گیمز، گرڈز، محفوظ لیب اور خالی جگہ والے میتھس۔</li><li>کوئی آٹو سگنل نہیں؛ نارمل → میڈیم → ہارڈ۔</li></ul>" },
+    { t: "3/6 — Strict 18+ Gmail & Phone Signup", en: "<ul><li>Age 18+ required with verified DOB, phone &amp; personal Gmail OTP.</li><li>60-second timer with Resend OTP protection.</li></ul>", ur: "<ul><li>18+ عمر، تاریخِ پیدائش، نمبر اور ذاتی جی میل OTP لازمی۔</li><li>60 سیکنڈ ٹائمر اور Resend کی سہولت۔</li></ul>" },
+    { t: "4/6 — Combined PKR Balance & 100+ Withdraw", en: "<ul><li>Points from all 20 games combine into one PKR balance.</li><li>Withdraw 100 PKR or any higher earned amount anytime.</li></ul>", ur: "<ul><li>تمام 20 گیمز کے پوائنٹس ایک ہی PKR بیلنس میں جمع ہوتے ہیں۔</li><li>100 PKR یا اس سے زیادہ جتنی رقم موجود ہو ودڈرا کریں۔</li></ul>" },
+    { t: "5/6 — Locked Wallet & First-Time Secret Code", en: "<ul><li>First Pakistani wallet/bank locks permanently to your profile.</li><li>Set your Secret Withdrawal Code on first withdraw; reuse it every time.</li></ul>", ur: "<ul><li>پہلا پاکستانی والٹ/بینک مستقل لاک ہو جاتا ہے۔</li><li>پہلے ودڈرا پر خفیہ کوڈ سیٹ کریں، پھر ہر بار وہی استعمال ہوگا۔</li></ul>" },
+    { t: "6/6 — Fair Chat Strikes & Lock Re-Entry", en: "<ul><li>Abuse strikes: 3d → 7d → 30d → Ban.</li><li>Reopen always requires PIN, Biometric or Gmail OTP unlock.</li></ul>", ur: "<ul><li>بدکلامی پر وارنٹس: 3 دن → 7 دن → 30 دن → بینڈ۔</li><li>دوبارہ کھولنے پر PIN، Biometric یا OTP سے ان لاک لازمی۔</li></ul>" }
   ];
 
   const GAMES = [
@@ -368,40 +405,59 @@
   const CHANNELS = ["Easypaisa", "JazzCash", "SadaPay", "NayaPay", "UPaisa", "Meezan Bank", "UBL", "HBL", "MCB Bank", "Bank Alfalah", "Bank of Punjab", "Allied Bank", "Askari Bank", "Faysal Bank", "JS Bank", "Other PK Bank / Raast"];
   const TOXIC = [/\b(scam|fraud|idiot|stupid|dumb|f+u+c+k+|b+i+t+c+h+|bastard|harami|kutta|kanjar)\b/i, /(گالی|بکواس|حرامی|کتا|کنجر|چوتیا|بےغیرت)/i];
 
-  const key = "piccraft_pk_v19";
+  const key = "piccraft_pk_v23";
   let state = JSON.parse(localStorage.getItem(key) || "null") || { rulesAccepted: false, voiceEnabled: true, accounts: {}, activeEmail: "", unlocked: false, pendingOtp: { email: "", code: "", mode: "signup", profile: null }, messages: [] };
   state.unlocked = false;
 
   let wizStep = 0, forceWizard = false, authMode = "signup", gId = GAMES[0].id, piecesCount = 36, stage = 1, solvedAd = false, board = [], linkedPairs = new Set(), selectedIdx = -1, quizChoices = [], quizAns = -1, quizPick = -1, filter = "ALL", busy = false, fs = false, introTimer = null;
+  let otpCountdown = 0, otpTimerId = null;
   const $ = (id) => document.getElementById(id);
   const save = () => localStorage.setItem(key, JSON.stringify(state));
   const acc = () => (state.activeEmail ? (state.accounts[state.activeEmail] || null) : null);
+
+  function speakText(text, lang) {
+    if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (lang) u.lang = lang; window.speechSynthesis.speak(u); } catch (_) {}
+  }
+  function speakAlert(en, ur) {
+    $("topAlert").classList.remove("hidden");
+    $("topAlert").innerHTML = `<div><strong>EN:</strong> ${en}</div><div class="rtl"><strong>اردو:</strong> ${ur}</div>`;
+    speakText(`${en} ${ur}`, "ur-PK");
+  }
+  const clearAlert = () => $("topAlert").classList.add("hidden");
 
   function playRippleIntro() {
     const el = $("rippleIntro");
     clearTimeout(introTimer);
     el.classList.remove("hidden", "sweep-out");
     void el.offsetWidth;
-    introTimer = setTimeout(() => {
-      el.classList.add("sweep-out");
-      introTimer = setTimeout(() => el.classList.add("hidden"), 750);
-    }, 2250);
+    introTimer = setTimeout(() => { el.classList.add("sweep-out"); introTimer = setTimeout(() => el.classList.add("hidden"), 750); }, 2250);
   }
-  $("skipIntroBtn").onclick = () => {
-    clearTimeout(introTimer);
-    const el = $("rippleIntro");
-    el.classList.add("sweep-out");
-    introTimer = setTimeout(() => el.classList.add("hidden"), 450);
-  };
+  $("skipIntroBtn").onclick = () => { clearTimeout(introTimer); const el = $("rippleIntro"); el.classList.add("sweep-out"); introTimer = setTimeout(() => el.classList.add("hidden"), 450); };
   $("replayIntroBtn").onclick = playRippleIntro;
 
-  function speakAlert(en, ur) {
-    $("topAlert").classList.remove("hidden");
-    $("topAlert").innerHTML = `<div><strong>EN:</strong> ${en}</div><div class="rtl"><strong>اردو:</strong> ${ur}</div>`;
-    if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
-    try { window.speechSynthesis.cancel(); const a = new SpeechSynthesisUtterance(en); a.lang = "en-US"; const b = new SpeechSynthesisUtterance(ur); b.lang = "ur-PK"; window.speechSynthesis.speak(a); window.speechSynthesis.speak(b); } catch (_) {}
+  function startOtpTimer(sec = 60) {
+    clearInterval(otpTimerId);
+    otpCountdown = sec;
+    const updateBtn = () => {
+      if (otpCountdown > 0) { $("sendOtpBtn").disabled = true; $("sendOtpBtn").textContent = `Resend in ${otpCountdown}s / ${otpCountdown}س`; }
+      else { $("sendOtpBtn").disabled = false; $("sendOtpBtn").textContent = "Resend OTP / دوبارہ بھیجیں"; clearInterval(otpTimerId); }
+    };
+    updateBtn();
+    otpTimerId = setInterval(() => { otpCountdown--; updateBtn(); }, 1000);
   }
-  const clearAlert = () => $("topAlert").classList.add("hidden");
+
+  async function dispatchOtpEmail(email, code) {
+    if (EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
+      const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service_id: EMAILJS_SERVICE_ID, template_id: EMAILJS_TEMPLATE_ID, user_id: EMAILJS_PUBLIC_KEY, template_params: { to_email: email, otp_code: code, app_name: "PicCraft" } })
+      });
+      if (!res.ok) throw new Error("EmailJS send failed");
+      return { delivered: true };
+    }
+    return { delivered: false };
+  }
 
   $("wdChannel").innerHTML = CHANNELS.map(c => `<option value="${c}">${c}</option>`).join("");
   const makeHandle = (n, sym) => `${(n || "User").trim().replace(/\s+/g, "_")}${sym || "#"}${Math.floor(1000 + Math.random() * 9000)}`;
@@ -409,20 +465,21 @@
   const rewardOf = (g, s) => g.base + Math.floor((s - 1) / 5) * 5;
   const receiptOf = (seed) => { let h = 2166136261; for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); } return "RCP-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0"); };
 
-  function diffLabelFor(g, s) {
-    if (g.diff && g.diff.includes("→")) return s <= 3 ? "Normal" : s <= 8 ? "Medium" : "Hard";
-    return g.diff || "Normal";
-  }
+  function diffLabelFor(g, s) { if (g.diff && g.diff.includes("→")) return s <= 3 ? "Normal" : s <= 8 ? "Medium" : "Hard"; return g.diff || "Normal"; }
   function maxUnlockedStage(a, gameId) { return Math.min(GAMES.find(g => g.id === gameId).stages, a.progress?.[gameId] || 1); }
 
   function renderWizard() {
     const p = RULE_PAGES[wizStep];
-    $("wizTitle").textContent = p.t; $("wizEn").innerHTML = `<strong>English:</strong>${p.en}`; $("wizUr").innerHTML = `<strong>اردو:</strong>${p.ur}`;
+    $("wizBadge").textContent = `💧 PicCraft Cover • ${wizStep + 1} / ${RULE_PAGES.length}`;
+    $("wizBar").style.width = `${((wizStep + 1) / RULE_PAGES.length) * 100}%`;
+    $("wizTitle").textContent = p.t;
+    $("wizEn").innerHTML = `<strong>English:</strong>${p.en}`;
+    $("wizUr").innerHTML = `<strong>اردو:</strong>${p.ur}`;
     $("wizDots").innerHTML = RULE_PAGES.map((_, i) => `<span class="dot ${i === wizStep ? "active" : ""}"></span>`).join("");
     $("wizPrevBtn").disabled = wizStep === 0;
     const last = wizStep === RULE_PAGES.length - 1;
     $("wizAckWrap").classList.toggle("hidden", !last);
-    $("wizNextBtn").textContent = last ? (forceWizard ? "Done / واپس" : "Agree & Continue / آگے") : "Next / آگے";
+    $("wizNextBtn").textContent = last ? (forceWizard ? "Done / واپس" : "Agree & Sign Up / آگے") : "Next / آگے";
   }
 
   function renderScreens() {
@@ -431,14 +488,15 @@
     $("voiceToggleBtn").textContent = state.voiceEnabled ? "🔊 Voice / آواز: ON" : "🔇 Voice / آواز: OFF";
     $("rulesWizard").classList.toggle("hidden", !wiz); $("authCard").classList.toggle("hidden", wiz || hasAcc);
     $("lockCard").classList.toggle("hidden", wiz || !hasAcc || open); $("appArea").classList.toggle("hidden", wiz || !open);
-    if (wiz) { renderWizard(); $("sessionPill").textContent = `Rules ${wizStep + 1}/4`; return; }
+    if (wiz) { renderWizard(); $("sessionPill").textContent = `Rules ${wizStep + 1}/6`; return; }
     if (!hasAcc) { $("sessionPill").textContent = "Sign Up / سائن اپ"; return; }
     if (!open) { $("sessionPill").textContent = "Locked / لاک"; $("lockAccountLabel").textContent = `${a.handle} (${state.activeEmail})`; return; }
     save();
     $("handleView").textContent = a.handle; $("playHandleView").textContent = a.handle; $("sessionPill").textContent = a.handle;
-    $("profileInfo").textContent = `${a.handle} • ${state.activeEmail} • PK Only • Strikes ${a.violations || 0}/4`;
+    $("profileInfo").textContent = `${a.handle} • ${state.activeEmail} • DOB ${a.dob} • PK Only • Zero Deposit • Strikes ${a.violations || 0}/4`;
     if (a.lockedPayout) { $("lockedPayoutInfo").textContent = `Locked / لاک: ${a.lockedPayout.channel} • ${a.lockedPayout.account}`; $("wdChannel").value = a.lockedPayout.channel; $("wdHolder").value = a.lockedPayout.holder; $("wdAccount").value = a.lockedPayout.account; $("wdChannel").disabled = $("wdHolder").disabled = $("wdAccount").disabled = true; }
-    else { $("lockedPayoutInfo").textContent = "First withdrawal locks your Pakistani wallet/bank account."; $("wdChannel").disabled = $("wdHolder").disabled = $("wdAccount").disabled = false; }
+    else { $("lockedPayoutInfo").textContent = "First withdrawal locks your Pakistani wallet/bank account (no extra charges)."; $("wdChannel").disabled = $("wdHolder").disabled = $("wdAccount").disabled = false; }
+    $("wdSecretInput").placeholder = a.wdCode ? "Enter Secret WD Code / اپنا خفیہ ودڈرا کوڈ درج کریں" : "Set Secret WD Code (4-6 digits) / پہلی بار خفیہ کوڈ سیٹ کریں";
   }
 
   function renderSelectors() {
@@ -448,10 +506,7 @@
     const g = GAMES.find(x => x.id === gId);
     const maxS = maxUnlockedStage(a, gId);
     if (stage > maxS) stage = maxS;
-    $("stageSelect").innerHTML = Array.from({ length: g.stages }, (_, i) => {
-      const s = i + 1, locked = s > maxS;
-      return `<option value="${s}" ${locked ? "disabled" : ""}>Stage ${s}${a.claimed[`${g.id}:${s}`] ? " ✓" : locked ? " 🔒" : ""}</option>`;
-    }).join("");
+    $("stageSelect").innerHTML = Array.from({ length: g.stages }, (_, i) => { const s = i + 1, locked = s > maxS; return `<option value="${s}" ${locked ? "disabled" : ""}>Stage ${s}${a.claimed[`${g.id}:${s}`] ? " ✓" : locked ? " 🔒" : ""}</option>`; }).join("");
     $("stageSelect").value = String(stage);
     $("pieceCountSelect").classList.toggle("hidden", g.mode !== "jigsaw");
   }
@@ -485,18 +540,11 @@
       $("board").style.gridTemplateColumns = "repeat(4,1fr)";
       const a = (stage % 8) + 2, b = (stage % 6) + 2;
       let q = "", missing = b;
-      if (g.mode === "math_pm") {
-        if (stage % 2 === 0) { q = `${a + b} − [ ? ] = ${a}`; missing = b; }
-        else { q = `${a} + [ ? ] = ${a + b}`; missing = b; }
-      } else {
-        if (stage % 2 === 0) { q = `${a * b} ÷ [ ? ] = ${a}`; missing = b; }
-        else { q = `${a} × [ ? ] = ${a * b}`; missing = b; }
-      }
+      if (g.mode === "math_pm") { q = stage % 2 === 0 ? `${a + b} − [ ? ] = ${a}` : `${a} + [ ? ] = ${a + b}`; missing = b; }
+      else { q = stage % 2 === 0 ? `${a * b} ÷ [ ? ] = ${a}` : `${a} × [ ? ] = ${a * b}`; missing = b; }
       quizChoices = [missing, missing + 2, Math.max(1, missing - 1), missing + 4].map(String);
-      const rot = stage % 4;
-      quizChoices = quizChoices.slice(rot).concat(quizChoices.slice(0, rot));
-      quizAns = quizChoices.indexOf(String(missing));
-      board = quizChoices;
+      const rot = stage % 4; quizChoices = quizChoices.slice(rot).concat(quizChoices.slice(0, rot));
+      quizAns = quizChoices.indexOf(String(missing)); board = quizChoices;
       $("sceneTitle").textContent = `${g.name}: ${q}`;
     } else {
       $("board").style.gridTemplateColumns = "repeat(6,1fr)";
@@ -519,12 +567,7 @@
       el.onclick = () => {
         const i = Number(el.dataset.i);
         if (g.mode === "quiz" || g.mode === "math_pm" || g.mode === "math_md") { quizPick = i; renderBoard(); return; }
-        if (g.mode === "line") {
-          const val = board[i]; if (val === "·") return;
-          if (selectedIdx === -1) { selectedIdx = i; renderBoard(); return; }
-          if (selectedIdx !== i && board[selectedIdx] === val) linkedPairs.add(val);
-          selectedIdx = -1; renderBoard(); return;
-        }
+        if (g.mode === "line") { const val = board[i]; if (val === "·") return; if (selectedIdx === -1) { selectedIdx = i; renderBoard(); return; } if (selectedIdx !== i && board[selectedIdx] === val) linkedPairs.add(val); selectedIdx = -1; renderBoard(); return; }
         if (selectedIdx === -1) { selectedIdx = i; renderBoard(); return; }
         if (selectedIdx !== i) [board[selectedIdx], board[i]] = [board[i], board[selectedIdx]];
         selectedIdx = -1; renderBoard();
@@ -533,122 +576,4 @@
   }
 
   function isBoardSolved() {
-    const g = GAMES.find(x => x.id === gId);
-    if (g.mode === "quiz" || g.mode === "math_pm" || g.mode === "math_md") return quizPick === quizAns;
-    if (g.mode === "jigsaw" || g.mode === "grid") return board.every((v, i) => v === i + 1);
-    if (g.mode === "line") return linkedPairs.size >= g.pairs;
-    for (let r = 0; r < 4; r++) {
-      const row = board.slice(r * 6, r * 6 + 6);
-      if (g.mode === "match" && new Set(row).size <= 2) return true;
-      if (g.mode === "sort" && new Set(row).size === 1) return true;
-    }
-    return false;
-  }
-
-  function updateMeta() {
-    const a = acc(); if (!a) return;
-    const g = GAMES.find(x => x.id === gId);
-    const already = Boolean(a.claimed[`${gId}:${stage}`]);
-    $("diffPill").textContent = diffLabelFor(g, stage);
-    $("stageMeta").textContent = `Stage ${stage} • Max: ${maxUnlockedStage(a, gId)} • No Auto-Hint`;
-    $("rewardMeta").textContent = already ? "Replay / ری پلے: 0" : `Ad Reward: +${rewardOf(g, stage)}`;
-    $("coinsView").textContent = `${a.coins} pts`; $("playPointsView").textContent = `${a.coins} pts`;
-    $("pkrView").textContent = `${(a.coins / COINS_PER_PKR).toFixed(2)} PKR`;
-    $("wdBtn").disabled = a.coins < MIN_WITHDRAW_PKR * COINS_PER_PKR;
-    const list = (a.withdrawals || []).filter(w => filter === "ALL" || w.status === filter);
-    $("wdList").innerHTML = list.map(w => `<div class="item"><div class="item-top"><strong>${w.id} • ${w.amountPkr} PKR</strong><span class="st st-${w.status}">${w.status}</span></div><div class="item-sub">${w.channel} • ${w.account} • ${w.receipt}</div></div>`).join("") || `<div class="item"><div class="item-sub">No records</div></div>`;
-    const rows = Object.entries(state.accounts || {}).map(([e, x]) => ({ e, n: x.handle, c: x.earnedTotalCoins || 0 })).sort((x, y) => y.c - x.c).map((r, i) => ({ ...r, rank: i + 1 }));
-    const q = ($("lbSearch").value || "").trim().toLowerCase();
-    $("lbList").innerHTML = (q ? rows.filter(r => r.n.toLowerCase().includes(q)) : rows.slice(0, 15)).map(r => `<div class="item ${r.e === state.activeEmail ? "me" : ""}"><div class="item-top"><strong>#${r.rank} • ${r.n}</strong><span class="pill">${r.c} pts</span></div></div>`).join("");
-    $("chatBox").innerHTML = (state.messages || []).map(m => `<div class="bubble ${m.sender === state.activeEmail ? "mine" : ""}"><strong>${m.senderName}:</strong> ${m.text}</div>`).join("") || `<div class="item-sub">No messages</div>`;
-  }
-
-  $("checkStageBtn").onclick = () => {
-    if (!isBoardSolved()) return ($("gameMsg").textContent = "Not solved yet / ابھی مکمل نہیں ہوا؛ اپنی عقل سے حل کریں۔");
-    solvedAd = true; $("watchAdBtn").disabled = false;
-    $("gameMsg").textContent = "Solved! Watch full ad to claim / حل ہو گیا؛ پورا ایڈ دیکھیں۔";
-  };
-
-  $("watchAdBtn").onclick = async () => {
-    const a = acc(); const g = GAMES.find(x => x.id === gId); if (!a || !solvedAd) return;
-    $("watchAdBtn").disabled = true; $("gameMsg").textContent = "Watching ad...";
-    await new Promise(r => setTimeout(r, 2000));
-    solvedAd = false; const k = `${gId}:${stage}`;
-    if (!a.claimed[k]) {
-      const rw = rewardOf(g, stage);
-      a.claimed[k] = true; a.coins += rw; a.earnedTotalCoins = (a.earnedTotalCoins || 0) + rw;
-      a.progress = a.progress || {}; a.progress[gId] = Math.max(a.progress[gId] || 1, Math.min(g.stages, stage + 1));
-      save(); $("gameMsg").textContent = `+${rw} pts! Next stage unlocked.`;
-    } else $("gameMsg").textContent = "Replay = 0 pts.";
-    renderSelectors(); updateMeta();
-  };
-
-  $("voiceToggleBtn").onclick = () => { state.voiceEnabled = !state.voiceEnabled; save(); renderScreens(); };
-  $("toggleFullscreenBtn").onclick = () => { fs = !fs; document.body.classList.toggle("play-fullscreen", fs); $("toggleFullscreenBtn").textContent = fs ? "✕ Exit" : "⛶ Fullscreen"; };
-  $("wizPrevBtn").onclick = () => { if (wizStep > 0) { wizStep--; renderWizard(); } };
-  $("wizNextBtn").onclick = () => { if (wizStep < RULE_PAGES.length - 1) { wizStep++; renderWizard(); return; } if (forceWizard) { forceWizard = false; renderScreens(); return; } if (!$("wizAckChk").checked) return speakAlert("Agree first.", "تسلیم کا خانہ چیک کریں۔"); state.rulesAccepted = true; save(); renderScreens(); };
-  $("reopenRulesBtn").onclick = () => { wizStep = 0; forceWizard = true; renderScreens(); };
-  $("tabSignup").onclick = () => { authMode = "signup"; $("tabSignup").className = "sm active-tab"; $("tabLogin").className = "sm sec"; $("signupFields").classList.remove("hidden"); clearAlert(); };
-  $("tabLogin").onclick = () => { authMode = "login"; $("tabLogin").className = "sm active-tab"; $("tabSignup").className = "sm sec"; $("signupFields").classList.add("hidden"); clearAlert(); };
-
-  $("sendOtpBtn").onclick = () => {
-    const email = $("emailInput").value.trim().toLowerCase();
-    if (!email.endsWith("@gmail.com")) return speakAlert("Valid @gmail.com required.", "درست جی میل لکھیں۔");
-    let profile = null;
-    if (authMode === "signup") {
-      const name = $("nameInput").value.trim(), sym = $("handleSymbolSelect").value, dob = $("dobInput").value, phone = $("phoneInput").value.trim(), pin = $("setupPinInput").value.trim(), wdCode = $("setupWdCodeInput").value.trim();
-      if (name.length < 2 || ageOf(dob) < 18 || phone.length < 7 || !/^\d{4,6}$/.test(pin) || !/^\d{4,6}$/.test(wdCode) || !$("adultConfirm").checked) return speakAlert("Check all 18+ signup fields.", "تمام 18+ معلومات درست بھریں۔");
-      profile = { name, handle: makeHandle(name, sym), dob, phone, pin, wdCode };
-    } else if (!state.accounts[email]) return speakAlert("Sign up first.", "پہلے سائن اپ کریں۔");
-    clearAlert(); state.pendingOtp = { email, code: String(Math.floor(100000 + Math.random() * 900000)), mode: authMode, profile }; save(); $("topMsg").textContent = `OTP: ${state.pendingOtp.code}`;
-  };
-
-  $("verifyOtpBtn").onclick = () => {
-    const email = $("emailInput").value.trim().toLowerCase(), otp = $("otpInput").value.trim();
-    if (state.pendingOtp.email !== email || state.pendingOtp.code !== otp) return speakAlert("Wrong OTP.", "OTP غلط ہے۔");
-    clearAlert();
-    if (!state.accounts[email]) { const p = state.pendingOtp.profile || {}; state.accounts[email] = { name: p.name || email, handle: p.handle || makeHandle("User", "#"), dob: p.dob, phone: p.phone || "", pin: p.pin || "", wdCode: p.wdCode || "", bioCredId: "", lockedPayout: null, coins: 0, earnedTotalCoins: 0, claimed: {}, progress: {}, withdrawals: [], violations: 0 }; }
-    state.activeEmail = email; state.unlocked = true; state.pendingOtp = { email: "", code: "", mode: "signup", profile: null }; save(); renderScreens(); renderSelectors(); initBoard();
-  };
-
-  $("unlockPinBtn").onclick = () => { const a = acc(); if (!a || $("unlockPinInput").value.trim() !== a.pin) return speakAlert("Wrong PIN.", "PIN غلط ہے۔"); clearAlert(); state.unlocked = true; $("unlockPinInput").value = ""; save(); renderScreens(); renderSelectors(); initBoard(); };
-  $("unlockBioBtn").onclick = () => { if (!window.PublicKeyCredential) return speakAlert("Biometric N/A.", "بایومیٹرک دستیاب نہیں۔"); clearAlert(); state.unlocked = true; save(); renderScreens(); renderSelectors(); initBoard(); };
-  $("lockSendOtpBtn").onclick = () => { state.pendingOtp = { email: state.activeEmail, code: String(Math.floor(100000 + Math.random() * 900000)), mode: "unlock", profile: null }; save(); $("lockMsg").textContent = `OTP: ${state.pendingOtp.code}`; };
-  $("lockVerifyOtpBtn").onclick = () => { if (state.pendingOtp.email !== state.activeEmail || state.pendingOtp.code !== $("lockOtpInput").value.trim()) return speakAlert("Wrong OTP.", "OTP غلط ہے۔"); clearAlert(); state.unlocked = true; $("lockOtpInput").value = ""; save(); renderScreens(); renderSelectors(); initBoard(); };
-  $("lockNowBtn").onclick = () => { fs = false; document.body.classList.remove("play-fullscreen"); state.unlocked = false; save(); renderScreens(); };
-  $("logoutBtn").onclick = () => { fs = false; document.body.classList.remove("play-fullscreen"); state.unlocked = false; state.activeEmail = ""; save(); renderScreens(); };
-
-  $("sendChatBtn").onclick = () => { const a = acc(); const t = $("chatInput").value.trim(); if (!a || !t) return; if (TOXIC.some(r => r.test(t))) { a.violations = (a.violations || 0) + 1; save(); return ($("chatMsg").textContent = `Strike #${a.violations}`); } state.messages.push({ sender: state.activeEmail, senderName: a.handle, text: t }); $("chatInput").value = ""; save(); updateMeta(); };
-
-  $("wdBtn").onclick = () => {
-    const a = acc(); if (!a || busy) return;
-    const reqPkr = Math.floor(Number($("wdAmountPkr").value || 0));
-    const maxPkr = Math.floor(a.coins / COINS_PER_PKR);
-    if (reqPkr < MIN_WITHDRAW_PKR || reqPkr > maxPkr) return speakAlert(`Enter 100 to ${maxPkr} PKR.`, `100 سے ${maxPkr} PKR کے درمیان رقم لکھیں۔`);
-    if (!a.wdCode || $("wdSecretInput").value.trim() !== a.wdCode) return speakAlert("Wrong secret code.", "خفیہ ودڈرا کوڈ غلط ہے۔");
-    if (!$("wdBioConfirm").checked) return speakAlert("Confirm verification.", "تصدیق چیک کریں۔");
-    const channel = a.lockedPayout ? a.lockedPayout.channel : $("wdChannel").value;
-    const holder = a.lockedPayout ? a.lockedPayout.holder : $("wdHolder").value.trim();
-    const account = a.lockedPayout ? a.lockedPayout.account : $("wdAccount").value.trim();
-    if (holder.length < 3 || account.length < 6) return;
-    if (!a.lockedPayout) a.lockedPayout = { channel, holder, account };
-    const id = "WD-" + Date.now(), receipt = receiptOf(`${state.activeEmail}|${id}|${account}`);
-    a.coins -= reqPkr * COINS_PER_PKR; $("wdSecretInput").value = "";
-    a.withdrawals = [{ id, receipt, channel, holder, account, amountPkr: reqPkr, status: "PENDING" }, ...(a.withdrawals || [])];
-    save(); $("wdMsg").textContent = `PENDING ${reqPkr} PKR • ${receipt}`; renderScreens(); updateMeta();
-  };
-
-  $("aiSendBtn").onclick = () => { const q = $("aiInput").value.trim(); if (!q) return; $("aiBox").innerHTML += `<div class="bubble mine">${q}</div><div class="bubble">24/7 Helpdesk: Combined PKR balance active; 100 PKR+ withdrawals supported.</div>`; $("aiInput").value = ""; };
-  $("lbSearch").oninput = updateMeta;
-  $("findMeBtn").onclick = () => { const a = acc(); if (a) { $("lbSearch").value = a.handle; updateMeta(); } };
-  document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => { filter = b.dataset.f; updateMeta(); });
-  $("gameSelect").onchange = (e) => { gId = e.target.value; stage = 1; renderSelectors(); initBoard(); };
-  $("pieceCountSelect").onchange = (e) => { piecesCount = Number(e.target.value); initBoard(); };
-  $("stageSelect").onchange = (e) => { stage = Number(e.target.value); initBoard(); };
-
-  renderScreens();
-  playRippleIntro();
-})();
-</script>
-</body>
-</html>
+    const g = GAMES.find(x => x.id === g
